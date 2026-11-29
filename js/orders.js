@@ -8,7 +8,7 @@ function renderOrders() {
   const florist = isFlorist();
   $("ordersView").classList.toggle("solo", !isStaff() && !florist);
   $("ordersView").classList.toggle("florist", florist);
-  if (!isStaff()) { if (florist) renderCal(); renderAgenda(); return; }
+  if (!isStaff()) { if (florist) renderCal(); renderAgenda(); renderAttentionPanel([]); return; }
   renderCal(); renderDay(); renderTools();
 }
 
@@ -38,7 +38,7 @@ function renderCal() {
       "aria-label": d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }) + (n ? ", " + dayCount(n) : ""),
       "aria-current": k === S.sel ? "date" : null, title: n ? dayCount(n) : null,
       onclick: () => { selectDay(k); $("calendarToggle").setAttribute("aria-expanded", "false"); $("calendarBody").classList.remove("expanded"); },
-    }, String(d.getDate())));
+    }, String(d.getDate()), n ? el("span", { class: "calendar-load", "aria-hidden": "true" }, String(n)) : null));
   }
 }
 function selectDay(k) {
@@ -114,7 +114,7 @@ function filterMatch(o) {
   if (f === "pending") return isOpen(o);
   if (f === "unassigned") return !o.vendor_email;
   if (f === "risk") return !!riskOf(o);
-  if (f === "attention") return !!attentionOf(o);
+  if (f === "attention") return attentionIds.has(o.id);
   if (f === "completed") return isCompleted(o);
   if (f === 3) return stepOf(o) === 3 && !isCompleted(o);
   return stepOf(o) === f;
@@ -150,7 +150,7 @@ function renderFilters(day) {
   const risky = n((o) => !!riskOf(o)), unassigned = n((o) => !o.vendor_email);
   fill(box, 
     el("h3", {}, t("statusH")),
-    isAdmin() ? row("attention", t("attention"), "alert", n((o) => !!attentionOf(o)), "prep") : null,
+    isAdmin() ? row("attention", t("attention"), "alert", n((o) => attentionIds.has(o.id)), "prep") : null,
     row(null, t("allOrders"), "orders", n(() => true), "all"),
     // "Cancelled" only shows up once there is one (or while it is the active filter)
     ...STEPS.map((s, i) => i === CANCELLED && !n((o) => stepOf(o) === i) && S.filter !== i ? null : row(i, stepName(i), STEP_ICON[i], n((o) => stepOf(o) === i && (i !== 3 || !isCompleted(o))), s.k)),
@@ -182,6 +182,7 @@ function renderDay() {
   $("dLabel").textContent = searching ? (S.hitsTitle || t("searchResults")) : S.period ? periodLabel(S.period) : longDate(S.sel);
   renderPeriod();
   $("dSub").textContent = dayCount(day.length) + " · " + t("manila");
+  renderAttentionPanel(day);
   renderFilters(day);
 
   // Summary: small, read-only, one line (dot in the state's colour + number + state)
@@ -189,24 +190,17 @@ function renderDay() {
   const items = [[0, "sumPrep"], [1, "sumReady"], [2, "sumTransit"], [3, "sumDone"], ...(c(4) ? [[4, "sumFail"]] : []), ...(c(CANCELLED) ? [[CANCELLED, "sumCancel"]] : [])];
   const sum = $("summary"), sig = items.map(([i]) => c(i)).join(",");
   sum.replaceChildren(...items.map(([i, k]) => el("span", { class: "sum-item", style: `--c:var(--${STEPS[i].k})` }, el("i", { "aria-hidden": "true" }), el("b", {}, String(c(i))), " " + t(k))));
-  if (sum.dataset.sig && sum.dataset.sig !== sig && !prefersReducedMotion()) sum.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+  if (sum.dataset.sig && sum.dataset.sig !== sig && !prefersReducedMotion()) sum.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
   sum.dataset.sig = sig;
 
-  const box = $("list"); box.replaceChildren();
+  const box = $("list");
+  if (!S.selecting) {
+    for (const row of box.querySelectorAll(".completed-row")) {
+      if (!row.dataset.bulk) row.open ? expandedCompleted.add(row.dataset.id) : expandedCompleted.delete(row.dataset.id);
+    }
+  }
+  box.replaceChildren();
   box.setAttribute("aria-busy", String(!S.loaded));
-  // Orders at risk and "nobody home" reschedules, above the timeline
-  const risky = searching ? [] : day.filter(riskOf);
-  if (risky.length && S.filter !== "risk") box.append(el("div", { class: "missed-banner risk", role: "status" }, el("span", {}, icon("alert")),
-    el("div", {}, el("b", {}, t("riskBanner", { n: risky.length })),
-      el("ul", {}, risky.slice(0, 4).map((o) => el("li", {}, el("button", { class: "missed-row", type: "button", onclick: () => openOrder(o) },
-        el("b", {}, "#" + o.num), " · " + (o.customer_name || t("noName")) + " · ", el("small", {}, t("risk_" + riskOf(o))))))),
-      risky.length > 4 ? el("button", { class: "linkish", type: "button", onclick: () => setFilter("risk") }, t("seeAll")) : null)));
-  const missedHere = !searching && !S.period ? S.orders.filter((o) => o.missed_on === S.sel && o.date !== S.sel) : [];
-  if (missedHere.length) box.append(el("div", { class: "missed-banner", role: "status" }, el("span", {}, icon("alert")), el("div", {},
-    el("b", {}, t("missedBanner", { n: missedHere.length })),
-    ...missedHere.map((o) => el("button", { class: "missed-row", type: "button", onclick: () => { selectDay(o.date); openOrder(o); } },
-      el("b", {}, "#" + o.num), " · " + (o.customer_name || t("noName")) + " → ", el("small", {}, shortDate(o.date) + " · " + formatSlot12(o.slot)))))));
-
   const empty = (title, sub, action) => box.append(el("div", { class: "empty" }, el("img", { src: "/img/emblem.webp", alt: "" }), el("b", {}, title), sub ? el("span", {}, sub) : null, action));
   if (S.loadError && !S.loaded) { empty(t("loadFail"), null, el("button", { class: "btn", type: "button", onclick: () => loadOrders() }, t("retry"))); return; }
   if (!S.loaded) {
@@ -218,7 +212,15 @@ function renderDay() {
   const list = day.filter(filterMatch);
   if (!list.length) { empty(t("noneFiltered"), null, el("button", { class: "btn", type: "button", onclick: () => { S.filter = null; S.chan = null; flipDay(); } }, t("showAll"))); renderBulk(); return; }
   const firstDraw=!box.dataset.entered;
-  for (const o of list) box.append(timelineEntry(o, searching || !!S.period || o.date !== S.sel));
+  const completed = [];
+  for (const o of list) {
+    const withDate = searching || !!S.period || o.date !== S.sel;
+    if (isCompleted(o)) completed.push(completedEntry(o, withDate));
+    else box.append(timelineEntry(o, withDate));
+  }
+  if (completed.length) box.append(el("section", { class: "completed-orders" },
+    el("h3", {}, t("st_completed"), el("span", { class: "count neutral" }, String(completed.length))),
+    ...completed));
   if(firstDraw){stagger(box);box.dataset.entered="true";}
   renderBulk();
 }
@@ -232,6 +234,71 @@ function timelineEntry(o, withDate) {
   return el("div", { class: "entry", "data-id": o.id },
     el("div", { class: "when", style: `--c:var(--${STEPS[stepOf(o)].k})` }, el("span", {}, withDate ? el("small", {}, shortDate(o.date)) : null, el("b", {}, fmt(a) || o.slot), el("small", {}, fmt(z)))),
     orderCard(o));
+}
+function completedEntry(o, withDate) {
+  const row = el("details", { class: "completed-row", "data-id": o.id },
+    el("summary", {},
+      el("span", { class: "completed-time" }, (withDate ? shortDate(o.date) + " · " : "") + formatSlot12(o.slot)),
+      el("span", { class: "completed-person" }, el("small", {}, "#" + o.num), el("b", {}, o.customer_name || t("noName"))),
+      badge(stepOf(o), o)));
+  const mountCard = () => {
+    if (row.childElementCount === 1) row.append(orderCard(o));
+  };
+  row.open = expandedCompleted.has(o.id) || S.selecting;
+  if (S.selecting) row.dataset.bulk = "true";
+  if (row.open) mountCard();
+  // Mount before the delegated disclosure animation measures the open row.
+  row.firstElementChild.addEventListener("click", () => { if (!row.open) mountCard(); });
+  row.addEventListener("toggle", () => { if (row.open) mountCard(); });
+  return row;
+}
+const expandedCompleted = new Set();
+let attentionIds = new Set();
+
+function renderAttentionPanel(day = dayOrders()) {
+  const body = $("attentionOrders");
+  const groups = new Map();
+  const add = (o, reason, action = () => openOrder(o)) => {
+    if (!groups.has(o.id)) groups.set(o.id, { o, action, reasons: new Set() });
+    groups.get(o.id).reasons.add(reason);
+  };
+  if (isStaff() && S.tab === "orders") {
+    for (const o of day) {
+      const reason = attentionOf(o);
+      if (reason) add(o, t(reason === "attentionFlorist" ? "gapNoFlorist" : "risk_" + reason));
+    }
+    if (!S.hits && !S.period) {
+      for (const o of S.orders) {
+        if (o.missed_on === S.sel && o.date !== S.sel) {
+          add(o, t("missedBanner", { n: 1 }) + " · " + shortDate(o.date) + " · " + formatSlot12(o.slot),
+            () => { selectDay(o.date); openOrder(o); });
+        }
+      }
+    }
+    for (const { o, reasons } of orderGaps()) {
+      for (const reason of reasons) add(o, reason);
+    }
+    for (const c of awayConflicts) {
+      const o = S.orders.find((order) => order.id === c.id) || c;
+      add(o, memberName(c.vendor_email) + " · " + awayText(c, c.date), () => openConflict(c));
+    }
+  }
+  attentionIds = new Set(groups.keys());
+  const focused = body.contains(document.activeElement) ? document.activeElement.dataset.attentionOrder : null;
+  body.replaceChildren(...[...groups.values()].map(({ o, reasons, action }) =>
+    el("article", { class: "attention-order" },
+      el("button", { class: "linkish", type: "button", "data-attention-order": o.id, onclick: action },
+        "#" + o.num + (o.customer_name ? " · " + o.customer_name : ""),
+        el("small", {}, shortDate(o.date) + (o.slot ? " · " + formatSlot12(o.slot) : ""))),
+      el("ul", {}, ...[...reasons].map((reason) => el("li", {}, reason))))));
+  if (focused) [...body.querySelectorAll("button")].find((b) => b.dataset.attentionOrder === focused)?.focus();
+  updateAttentionVisibility();
+}
+function updateAttentionVisibility() {
+  const count = $("attentionOrders").childElementCount;
+  $("attentionCount").textContent = String(count);
+  $("attentionCount").hidden = !count;
+  $("attentionPanel").hidden = !count && $("notifBanner").hidden;
 }
 const badge = (i, o) => el("span", { class: "badge s-" + STEPS[i].k }, icon(STEP_ICON[i]), stepName(i, o));
 // Pickup: where the customer collects it, instead of an address to deliver to
@@ -317,7 +384,7 @@ function orderCard(o) {
           if (next === 2 && typeof llHeadOut === "function" && await llHeadOut(o)) return;
           requestStep(o, next);
         } }, t((pickup ? NEXT_LABEL_PICKUP : NEXT_LABEL)[cur])) : null,
-        el("button", { class: "btn", type: "button", onclick: open }, t("details")))));
+        el("button", { class: "btn", type: "button", onclick: open }, icon("note"), t("details")))));
   return card;
 }
 // The progress line is the one status control: a tap moves the order, and steps with consequences ask first.
@@ -375,7 +442,7 @@ function renderBulk() {
   };
   fill(bar, 
     el("span", { class: "num" }, t("nSelected", { n: picked.length })),
-    el("button", { class: "btn", type: "button", onclick: () => { [...document.querySelectorAll("#list .entry[data-id]")].forEach((c) => S.selected.add(c.dataset.id)); renderDay(); } }, t("selectAll")),
+    el("button", { class: "btn", type: "button", onclick: () => { [...document.querySelectorAll("#list :is(.entry,.completed-row)[data-id]")].forEach((c) => S.selected.add(c.dataset.id)); renderDay(); } }, t("selectAll")),
     vend,
     el("button", { class: "btn", type: "button", disabled: !picked.some((o) => stepOf(o) === 0), onclick: () => bulkUpdate(picked.filter((o) => stepOf(o) === 0), { status: "Ready", delivery: "-" }) }, t("actReady")),
     S.cap.archive ? el("button", { class: "btn", type: "button", disabled: !picked.length, onclick: () => setArchived(picked, true) }, icon("archive"), t("archive")) : null,

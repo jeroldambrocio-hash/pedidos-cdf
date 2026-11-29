@@ -255,30 +255,24 @@ function renderMyCard() {
 // ---------- the office: pending orders that fall inside an absence ----------
 let awayConflicts = [], awayAt = 0;
 async function refreshAwayConflicts(force) {
-  if (!isStaff() || !S.cap.profiles) { awayConflicts = []; paintAwayBanner(); return; }
-  if (!force && Date.now() - awayAt < 30000) { paintAwayBanner(); return; }
+  if (!isStaff() || !S.cap.profiles) { awayConflicts = []; return; }
+  if (!force && Date.now() - awayAt < 30000) return;
   awayAt = Date.now();
   const gen = sessionNow();
   const { data, error } = await sb.rpc("cdf_away_conflicts");
   if (stale(gen)) return;
   awayConflicts = error ? [] : data || [];
-  paintAwayBanner();
+  if (S.tab !== "orders") return;
+  if (S.filter === "attention") renderDay();
+  else {
+    const day = dayOrders();
+    renderAttentionPanel(day);
+    renderFilters(day);
+  }
 }
 // Only a change that can add or remove a conflict asks the server again
 function awayTouched(row) {
   if (row && (awayConflicts.some((c) => c.id === row.id) || S.members.some((m) => m.email === row.vendor_email && m.away_from))) awayAt = 0;
-}
-function paintAwayBanner() {
-  const box = $("awayBanner"); if (!box) return;
-  box.hidden = !awayConflicts.length || S.tab !== "orders";
-  if (box.hidden) return;
-  const by = new Map();
-  for (const c of awayConflicts) (by.get(c.vendor_email) || by.set(c.vendor_email, []).get(c.vendor_email)).push(c);
-  box.replaceChildren(icon("alert"), el("div", {},
-    el("b", {}, t("awayConflicts", { n: awayConflicts.length })),
-    ...[...by].map(([email, list]) => el("div", { class: "away-row" },
-      el("span", {}, memberName(email) + " · " + awayText({ away_from: list[0].away_from, away_until: list[0].away_until }, list[0].date).toLowerCase() + ": "),
-      ...list.map((c) => el("button", { class: "linkish", type: "button", onclick: () => openConflict(c) }, "#" + c.num + " · " + dm(c.date)))))));
 }
 async function openConflict(c) {
   let o = S.orders.find((x) => x.id === c.id);

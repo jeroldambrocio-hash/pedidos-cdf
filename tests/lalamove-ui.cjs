@@ -333,16 +333,16 @@ const server = http.createServer((req, res) => {
 
       // The office banner: today's order with no florist
       await q.evaluate((id) => { const o = S.orders.find((x) => x.id === id); o.vendor_email = null; o.date = manilaToday(); render(); }, id);
-      await q.locator("#gapBanner:not([hidden])").waitFor();
-      assert.match(await q.locator("#gapBanner").innerText(), /sin florista asignada/);
+      await q.locator("#attentionPanel > summary").click();
+      assert.match(await q.locator("#attentionOrders").innerText(), /sin florista asignada/);
       await q.screenshot({ path: path.join(out, "lalamove-7-banner.png") });
       console.log("ok office banner: orders for today/tomorrow that can't get a rider");
 
       // Lalamove dropped a booking (not us): banner and tag; one we cancelled ourselves: nothing
       await q.evaluate((id) => { S.ll.set(id, { order_id: id, ll_order_id: "LL9", status: "EXPIRED", cancelled_by_us: false }); render(); }, id);
-      assert.match(await q.locator("#gapBanner").innerText(), /Lalamove: Caducado/);
+      assert.match(await q.locator("#attentionOrders").innerText(), /Lalamove: Caducado/);
       await q.evaluate((id) => { S.ll.get(id).cancelled_by_us = true; S.ll.get(id).status = "CANCELED"; render(); }, id);
-      assert.doesNotMatch(await q.locator("#gapBanner").innerText(), /Lalamove/);
+      assert.doesNotMatch(await q.locator("#attentionOrders").innerText(), /Lalamove/);
       console.log("ok office: told when Lalamove drops a booking, not when we cancel it");
 
       // Payment: price, paid so far, what's left; saved in the admin-only table; tag on the card
@@ -357,7 +357,7 @@ const server = http.createServer((req, res) => {
       await sh.locator(".sheet-head").getByRole("button", { name: "Cerrar" }).click();
       await sh.waitFor({ state: "detached" });
       await q.locator(`[data-order="${id}"] .tag.due`).waitFor();
-      assert.match(await q.locator("#gapBanner").innerText(), /pago pendiente|debe/);
+      assert.match(await q.locator("#attentionOrders").innerText(), /pago pendiente|debe/);
       await q.evaluate((id) => { S.orders.find((x) => x.id === id).paid = 2500; render(); }, id);
       await q.locator(`[data-order="${id}"] .tag.ok`).getByText("Pagado").waitFor();
       console.log("ok payment: paid and left to pay, saved apart, tags and banner");

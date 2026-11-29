@@ -200,7 +200,7 @@ function notifLater() { try { return Date.now() - Number(localStorage.getItem(no
 function paintNotifBanner(state) {
   const box = $("notifBanner"); if (!box) return;
   const ask = !!S.me && PWA.synced && (state === "off" || state === "needInstall") && !notifLater();
-  if (!ask) { box.hidden = true; box.replaceChildren(); delete box.dataset.state; return; }
+  if (!ask) { box.hidden = true; box.replaceChildren(); delete box.dataset.state; updateAttentionVisibility(); return; }
   if (!box.hidden && box.dataset.state === state) return; // same message already showing: don't replay its entrance
   const inst = state === "needInstall";
   box.dataset.state = state;
@@ -211,6 +211,7 @@ function paintNotifBanner(state) {
       el("button", { class: "btn primary", type: "button", onclick: () => (inst ? installApp() : enablePush()) }, t(inst ? "installApp" : "notifTurnOn")),
       el("button", { class: "linkish", type: "button", onclick: () => { try { localStorage.setItem(notifLaterKey(), String(Date.now())); } catch {} paintNotifBanner(state); } }, t("notifLater")))));
   box.hidden = false;
+  updateAttentionVisibility();
 }
 
 // ?chat=<order id | team> and ?order=<id>: where a notification takes you

@@ -124,7 +124,7 @@ async function start(user) {
   await Promise.all([detectSchema(), isStaff() ? loadMembers() : null]);
   if (stale(gen)) return;
   renderSub();
-  setTab("orders");
+  setTab(reqOn() && new URL(location.href).searchParams.get("tab") === "requests" ? "requests" : "orders");
   await loadOrders();
   if (stale(gen)) return;
   subscribe();
@@ -173,6 +173,11 @@ function renderSub() {
 // ---------- sections ----------
 function setTab(tab) {
   if (tab === "stats" && !seesStats()) tab = "orders";
+  if (tab === "requests" && !reqOn()) tab = "orders";
+  const url = new URL(location.href);
+  if (tab === "requests") url.searchParams.set("tab", "requests");
+  else if (url.searchParams.get("tab") === "requests") url.searchParams.delete("tab");
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
   S.tab = tab;
   for (const [id, v] of [["tabOrders", "orders"], ["tabStats", "stats"], ["tabTeam", "team"], ["tabChat", "chat"], ["tabRequests", "requests"]]) $(id).setAttribute("aria-current", tab === v ? "page" : "false");
   show({ orders: "ordersView", team: "teamView", stats: "statsView", chat: "chatView", requests: "requestsView" }[tab]);
@@ -212,7 +217,7 @@ function setRail(open, save = true) {
   rail.dataset.expanded = String(open);
   document.body.classList.toggle("rail-open", open);
   if (!mobileNav.matches) { tg.setAttribute("aria-expanded", String(open)); tg.setAttribute("aria-label", t(open ? "collapseNav" : "expandNav")); tg.dataset.tip = t("expandNav"); }
-  if (save) savePref("cdf-rail", open ? "open" : "");
+  if (save) savePref("cdf-rail", open ? "open" : "closed");
 }
 function setDrawer(open, focus = true) {
   const rail = $("rail");
@@ -242,8 +247,8 @@ document.addEventListener("keydown", (e) => {
   else if (!e.shiftKey && document.activeElement===last) {e.preventDefault();first.focus()}
  }
 });
-mobileNav.addEventListener("change", () => { setDrawer(false, false); setRail(pref("cdf-rail") === "open", false); });
-setRail(pref("cdf-rail") === "open", false);
+mobileNav.addEventListener("change", () => { setDrawer(false, false); setRail(pref("cdf-rail") !== "closed", false); });
+setRail(pref("cdf-rail") !== "closed", false);
 // Collapsed: each section's name shows beside it on hover or keyboard focus
 const railTip = $("railTip");
 function showTip(e) {

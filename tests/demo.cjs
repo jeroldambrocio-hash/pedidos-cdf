@@ -29,6 +29,10 @@ async function emailPreview(req, res) {
 http.createServer((req, res) => {
   let name = new URL(req.url, "http://x").pathname;
   res.setHeader("Cache-Control", "no-store");
+  if (name === "/config.js") {
+    res.setHeader("Content-Type", types[".js"]);
+    return res.end('window.CDF_CONFIG = { url: location.origin, anonKey: "demo", bucket: "cdf-fotos", features: { tracking: false, publicOrder: true } };');
+  }
   if (name === "/__mock.js") { res.setHeader("Content-Type", "text/javascript"); return res.end(mock); }
   // My Bloom Journey on its own, with fictitious data and simulation controls (never published)
   if (name === "/bloom-demo") name = "/tests/bloom-demo.html";
@@ -41,7 +45,7 @@ http.createServer((req, res) => {
     res.setHeader("Content-Type", types[path.extname(f)] || "text/plain");
     // The real supabase-js is swapped for the fake one; the role comes from ?role=
     if (f.endsWith(".html")) buf = String(buf).replace(/<script src="https:\/\/cdn\.jsdelivr[^>]*supabase[^>]*><\/script>/,
-      `<script>window.__role=new URLSearchParams(location.search).get("role")||"admin";window.__paymentDemo=true</script><script src="/__mock.js"></script>`);
+      `<script>window.__role=new URLSearchParams(location.search).get("role")||"admin";window.__paymentDemo=true;window.__redesignDemo=true</script><script src="/__mock.js"></script>`);
     // The tracking page asks the cdf-track function directly: answer with a made-up order.
     // ?state=prep | ready | transit (default) | done | fail shows each step.
     if (f.endsWith("seguimiento.html")) buf = String(buf).replace('<script src="/config.js"></script>', `<script>

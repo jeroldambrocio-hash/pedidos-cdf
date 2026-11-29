@@ -21,7 +21,19 @@ window.__orders = [
   { ...base, id: "44444444-4444-4444-4444-444444444444", num: "0127", slot: "23:00 - 23:59", status: "Ready", customer_name: "Ready Rita", customer_email: "" },
   { ...base, id: "55555555-5555-5555-5555-555555555555", num: "0128", date: past, status: "Ready", delivery: "Delivered", customer_name: "Old Delivered" },
 ];
-window.__prices = window.__orders.map(o=>({order_id:o.id,amount:2500,paid:null,payment_history:[]}));
+if (window.__redesignDemo) {
+  const done = [
+    ["0130", "May Gonzales", "Parañaque", "9:00 - 11:00"],
+    ["0131", "Rex Lawrence Cuanco", "Quezon City", "11:00 - 13:00"],
+    ["0132", "Isabel Reyes", "Makati", "13:00 - 15:00"],
+    ["0133", "Camille Tan", "Pasig", "15:00 - 17:00"],
+  ];
+  for (const [num, customer_name, address, slot] of done) {
+    window.__orders.push({ ...base, id: "11111111-2222-4444-8888-" + num.padStart(12, "0"), num,
+      customer_name, address, slot, channel: "Web", status: "Ready", delivery: "Delivered" });
+  }
+}
+window.__prices = window.__orders.map(o=>({order_id:o.id,amount:2500,paid:window.__redesignDemo && Number(o.num) >= 130 ? 2500 : null,payment_history:[]}));
 if (window.__paymentDemo) {
   window.__orders[0].photo_path = "sample/reference.jpg";
   window.__orders[0].extra_photos = ["sample/more.jpg"];
@@ -595,6 +607,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       assert.equal(await p.evaluate(() => localStorage.getItem("cdf-prices")), null);
     });
     await step("Notifications off on this device: the orders page asks once, Not now quiets it (remembered)", async () => {
+      await p.locator("#attentionPanel > summary").click();
       const b = p.locator("#notifBanner");
       await b.waitFor({ state: "visible" });
       assert(/Turn on notifications/.test(await b.innerText()));
@@ -606,11 +619,14 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       assert(await p.locator("#notifBanner").isHidden(), "stays quiet after a reload");
     });
     await step("Brand name goes to Orders", async () => {
-      await p.locator("#railToggle").click(); await p.locator("#tabTeam").click();
+      const toggle = p.locator("#railToggle");
+      const expanded = await toggle.getAttribute("aria-expanded") === "true";
+      if (!expanded) await toggle.click();
+      await p.locator("#tabTeam").click();
       await p.locator("#brandHome").click();
       assert(await p.locator("#ordersView").isVisible());
       assert.equal(await p.locator("#tabOrders").getAttribute("aria-current"), "page");
-      await p.locator("#railToggle").click();
+      if (!expanded) await toggle.click();
     });
     await step("B2 · On the way asks first, says who gets the email, and cancel changes nothing", async () => {
       const card = p.locator(".order", { hasText: "#0127" });
@@ -1550,9 +1566,10 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     });
     await step("Admin: banner lists pending orders during an absence; assigning to someone away asks first; Team shows and edits availability", async () => {
       const q = await open("admin", { before: { __ana: { phone: "639171112222", away_from: mnl(0), away_until: null, away_reason: "rest" } } });
-      const banner = q.locator("#awayBanner");
-      await banner.getByText("Pending orders assigned during an absence: 3").waitFor();
-      assert.match(await banner.innerText(), /Ana · away until further notice/);
+      const banner = q.locator("#attentionOrders");
+      await q.locator("#attentionPanel > summary").click();
+      await banner.getByText(/Ana · Away until further notice/i).first().waitFor();
+      assert.match(await banner.innerText(), /Ana · away until further notice/i);
       await capture(q, "away-banner");
       await banner.getByRole("button", { name: /#0124/ }).click();
       await q.locator(".sheet").waitFor(); await q.keyboard.press("Escape"); await q.locator(".sheet").waitFor({ state: "detached" });
@@ -1579,9 +1596,9 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       await q.locator(".dialog").getByRole("button", { name: "Save" }).click();
       await row.locator(".avail.available").waitFor();
       await q.locator("#tabOrders").click(); await q.waitForTimeout(650);
-      assert(await banner.isHidden(), "no absence, no banner");
+      assert.doesNotMatch(await banner.textContent(), /Ana · away until further notice/i);
       await q.reload(); await q.locator("#list").waitFor(); await q.waitForTimeout(650);
-      assert(await banner.isHidden(), "still available after a reload");
+      assert.doesNotMatch(await banner.textContent(), /Ana · away until further notice/i);
       await q.close();
     });
     await step("Profiles on a phone: My account sheet and Team fit 390px", async () => {
@@ -1597,7 +1614,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     });
     await step("Without migration 017 the panel still works (no profile parts)", async () => {
       const q = await open("admin", { before: { __noMigration: true } });
-      assert(await q.locator("#awayBanner").isHidden());
+      assert.doesNotMatch(await q.locator("#attentionOrders").textContent(), /away until further notice/i);
       await q.locator("#accountBtn").click(); await q.locator("#myAccountBtn").click();
       assert.equal(await q.locator("#editProfileBtn").count(), 0);
       await q.close();

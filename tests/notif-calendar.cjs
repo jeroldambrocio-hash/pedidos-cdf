@@ -66,6 +66,7 @@ const fakePush = ([role, opts]) => {
   });
   await step("Never allowed: asked once; Turn on saves it even without the lang column, and the banner goes", async () => {
     const p = await open("admin", { perm: "default", win: { __noLang: true } });
+    await p.locator("#attentionPanel > summary").click();
     const b = p.locator("#notifBanner"); await b.waitFor({ state: "visible" });
     assert.equal((await subs(p)).length, 0);
     await b.locator("button", { hasText: "Turn on" }).click();

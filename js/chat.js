@@ -102,11 +102,27 @@ function stopChat() {
   $("tabChat").hidden = true;
 }
 
+let indexedMessages = null;
+let messagesByThread = new Map();
+
+function threadMessages() {
+  if (indexedMessages !== CH.msgs) {
+    indexedMessages = CH.msgs;
+    messagesByThread = new Map();
+    for (const message of CH.msgs) {
+      const thread = threadOf(message);
+      if (!messagesByThread.has(thread)) messagesByThread.set(thread, []);
+      messagesByThread.get(thread).push(message);
+    }
+  }
+  return messagesByThread;
+}
+
 const unreadIn = (thread) => {
   const read = CH.reads.get(thread) || "";
-  return CH.msgs.filter((m) => threadOf(m) === thread && m.author_email !== S.me?.email && m.created_at > read).length;
+  return (threadMessages().get(thread) || []).filter((m) => m.author_email !== S.me?.email && m.created_at > read).length;
 };
-const totalUnread = () => [...new Set(CH.msgs.map(threadOf))].reduce((n, th) => n + unreadIn(th), 0);
+const totalUnread = () => [...threadMessages().keys()].reduce((n, th) => n + unreadIn(th), 0);
 function markRead(thread) {
   if (!CH.on || !unreadIn(thread)) return;
   const now = new Date().toISOString();
@@ -118,7 +134,7 @@ function markRead(thread) {
 // A message from realtime or from our own send; the same one twice is ignored.
 function addMessage(m, live) {
   if (!CH.on || !m?.id || !inScopeMsg(m) || CH.msgs.some((x) => x.id === m.id)) return;
-  CH.msgs.push(m); CH.msgs.sort(msgOrder);
+  CH.msgs.push(m); CH.msgs.sort(msgOrder); indexedMessages = null;
   const th = threadOf(m);
   CH.typing.get(th)?.delete(m.author_email); // whoever was typing just sent it
   const seen = [...CH.views].some((v) => v.thread === th && v.node.isConnected) && document.visibilityState === "visible";
@@ -146,7 +162,7 @@ async function sendMessage(thread, body) {
 function updateMessage(message) {
   const i = CH.msgs.findIndex((m) => m.id === message.id && threadOf(m) === threadOf(message));
   if (i < 0 || !message.edited_at || (CH.msgs[i].edited_at || "") >= message.edited_at) return;
-  CH.msgs[i] = message;
+  CH.msgs[i] = message; indexedMessages = null;
   for (const view of CH.views) {
     if (view.node.isConnected && view.thread === threadOf(message)) view.edit(message);
   }
@@ -510,11 +526,11 @@ const chatSection = (o) => (CH.on && !TEAM_ONLY && o?.id ? el("section", { class
 // The 💬 chip on order cards: how many messages, and the unread ones highlighted
 function chatChip(o) {
   if (!CH.on || TEAM_ONLY) return null;
-  const n = CH.msgs.filter((m) => m.order_id === o.id).length; if (!n) return null;
+  const n = threadMessages().get(o.id)?.length || 0; if (!n) return null;
   const u = unreadIn(o.id);
   return el("button", { class: "chat-chip" + (u ? " unread" : ""), type: "button", "data-chat": o.id, title: u ? t("chatUnread", { n: u }) : t("chatCount", { n }), "aria-label": (u ? t("chatUnread", { n: u }) : t("chatCount", { n })) + " · #" + o.num,
     onclick: async (e) => { e.stopPropagation(); await openFresh(o); document.querySelector(".sheet #chatSection")?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }); document.querySelector(".sheet #chatSection .chat-input")?.focus({ preventScroll: true }); } },
-    icon("message"), el("span", {}, String(u || n)));
+    icon("chatBubble"), el("span", {}, String(u || n)));
 }
 // Counters on the side bar and the phone header; chips on the cards are redrawn with the list
 function paintChatCounts() {

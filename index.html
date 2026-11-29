@@ -26,7 +26,7 @@
 <aside class="rail" id="rail" hidden data-expanded="false">
   <div class="rail-head">
     <button class="rail-toggle" id="railToggle" type="button" aria-controls="rail" aria-expanded="false" data-i18n-aria="expandNav" aria-label="Expand sidebar"><span class="svg-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></span></button>
-    <button class="rail-label rail-brand" id="brandHome" type="button" data-i18n-aria="goHome" aria-label="Go to orders">Casa de Flores</button>
+    <button class="rail-label rail-brand" id="brandHome" type="button" data-i18n-aria="goHome" aria-label="Go to orders"><span class="rail-emblem"><img src="/img/emblem.webp" width="44" height="44" alt=""><span class="santa-hat" aria-hidden="true"></span><span class="emblem-snow" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span>Casa de Flores</span></button>
   </div>
   <nav class="rail-nav" id="tabs" data-i18n-aria="sections">
     <button class="rail-item" id="tabOrders" type="button" aria-current="page" data-tip=""><span class="svg-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/></svg></span><span class="rail-label" id="tabOrdersLabel" data-i18n="tabOrders">Orders</span></button>
@@ -174,7 +174,7 @@
           </div>
         </div>
         <div class="period-bar" id="periodBar" hidden>
-          <div class="seg" id="periodSeg" role="group" data-i18n-aria="period" aria-label="Period"><button type="button" data-p="day" aria-pressed="true" data-i18n="periodDay">Day</button><button type="button" data-p="7" data-i18n="period7">7 days</button><button type="button" data-p="30" data-i18n="period30">30 days</button><button type="button" data-p="custom" data-i18n="periodDates">Dates</button></div>
+          <div class="seg" id="periodSeg" role="group" data-i18n-aria="period" aria-label="Period"><button type="button" data-p="day" aria-pressed="true"><span class="svg-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4m-4 7h2"/></svg></span><span data-i18n="periodDay">Day</span></button><button type="button" data-p="7" data-i18n="period7">7 days</button><button type="button" data-p="30" data-i18n="period30">30 days</button><button type="button" data-p="custom"><span class="svg-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4m-6 7h6"/></svg></span><span data-i18n="periodDates">Dates</span></button></div>
           <div class="stats-dates" id="periodDates" hidden>
             <label class="field"><span data-i18n="statsFrom">From</span><input type="date" id="periodFrom"></label>
             <label class="field"><span data-i18n="statsTo">To</span><input type="date" id="periodTo"></label>
@@ -184,9 +184,13 @@
           <div><h2 id="dLabel"></h2><p id="dSub"></p></div>
           <div class="day-sum" id="summary" role="status"></div>
         </div>
-        <div class="notice notif-banner" id="notifBanner" role="region" data-i18n-aria="notifications" aria-label="Notifications" hidden></div>
-        <div class="notice away-banner" id="awayBanner" role="status" hidden></div>
-        <div class="notice away-banner" id="gapBanner" role="status" hidden></div>
+        <details class="attention-panel" id="attentionPanel" hidden>
+          <summary><span class="attention-symbol" aria-hidden="true">!</span><span data-i18n="attention">Needs attention</span><span class="count neutral" id="attentionCount"></span></summary>
+          <div class="attention-body">
+            <div id="attentionOrders"></div>
+            <div class="notice notif-banner" id="notifBanner" role="region" data-i18n-aria="notifications" aria-label="Notifications" hidden></div>
+          </div>
+        </details>
         <div class="bulk" id="bulk" hidden role="toolbar" data-i18n-aria="bulkActions"></div>
         <div id="list" class="list timeline" aria-busy="true"></div>
       </main>
@@ -215,7 +219,7 @@
       <button class="btn" type="button" id="reqSearchClear" data-i18n="clearSearch" hidden>Clear search</button>
     </div>
     <div class="req-link" id="reqLink" hidden>
-      <span class="req-link-label"><span data-i18n="reqLinkLabel">Link for customers</span> <a id="reqLinkUrl" class="link-out" target="_blank" rel="noopener"></a></span>
+      <span class="req-link-label"><span data-i18n="reqLinkLabel">Link for customers</span> <a id="reqLinkUrl" class="link-out"></a></span>
       <span class="req-link-acts">
         <button type="button" class="btn" id="reqLinkCopy" data-i18n="copy">Copy</button>
         <button type="button" class="btn" id="reqLinkShare" data-i18n="reqLinkShare" hidden>Share</button>

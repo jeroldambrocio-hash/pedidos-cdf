@@ -153,7 +153,7 @@ function paintRequestLink() {
   box.dataset.ready = "1";
   const url = location.origin + "/pedido.html";
   const a = $("reqLinkUrl");
-  a.href = url; a.textContent = url.replace(/^https?:\/\//, "");
+  a.href = url + "?from=requests"; a.textContent = url.replace(/^https?:\/\//, "");
   $("reqLinkCopy").onclick = () => navigator.clipboard?.writeText(url).then(() => toast(t("copied")), () => toast(t("selectCopy"), { type: "info" }));
   if (navigator.share) {
     const share = $("reqLinkShare");

@@ -198,8 +198,8 @@ function flip(container, mutate) {
   if (!first.size) return;
   container.querySelectorAll(":scope > [data-id]").forEach((e) => {
     const f = first.get(e.dataset.id), l = e.getBoundingClientRect();
-    if (f) { const dx = f.left - l.left, dy = f.top - l.top; if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.45,0,.25,1)" }); }
-    else e.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.25,.8,.35,1)" });
+    if (f) { const dx = f.left - l.left, dy = f.top - l.top; if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.45,0,.25,1)" }); }
+    else e.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "cubic-bezier(.25,.8,.35,1)" });
   });
 }
 const stagger = (parent) => { parent.classList.add("stagger"); [...parent.children].forEach((c, i) => c.style.setProperty("--i", i)); setTimeout(() => parent.classList.remove("stagger"), 600); };
@@ -415,7 +415,6 @@ function render() {
   else if (S.tab === "requests") renderRequests();
   else renderOrders();
   refreshAwayConflicts();
-  paintGapBanner();
 }
 
 // The office: today's and tomorrow's open orders that a rider can't be booked for yet
@@ -423,32 +422,19 @@ function render() {
 function orderGaps() {
   if (!isStaff()) return [];
   const today = manilaToday(), tomorrow = addDays(today, 1);
-  const riderLeft = typeof llActive === "function" ? S.orders.filter((o) => o.cancelled_at && !o.archived_at && llActive(o)).map((o) => ({ o, why: t("gapCancelledRider") })) : [];
+  const riderLeft = typeof llActive === "function" ? S.orders.filter((o) => o.cancelled_at && !o.archived_at && llActive(o)).map((o) => ({ o, reasons: [t("gapCancelledRider")] })) : [];
   return riderLeft.concat(S.orders.filter((o) => (o.date === today || o.date === tomorrow) && isOpen(o) && !o.archived_at && o.delivery !== "In transit")
     .map((o) => {
       const m = o.vendor_email && S.members.find((x) => x.email === o.vendor_email);
       const due = dueOf(o);
-      const why = [
+      const reasons = [
         !o.vendor_email ? t("gapNoFlorist") : S.cap.pickup && m && m.role === "vendor" && (m.pickup_lat == null || !m.pickup_address) ? t("gapNoShop", { name: m.name }) : null,
         typeof llDropped === "function" && llDropped(o) ? t("gapLalamove", { why: t("ll_" + llRowOf(o).status) || llRowOf(o).status }) : null,
         due > 0 ? (pricesOn() ? t("gapUnpaid", { sum: paymentPesos(due) }) : t("gapUnpaidNoSum")) : null,
-      ].filter(Boolean).join(" · ");
-      return why ? { o, why } : null;
+      ].filter(Boolean);
+      return reasons.length ? { o, reasons } : null;
     }).filter(Boolean).sort((a, b) => (a.o.date + a.o.slot).localeCompare(b.o.date + b.o.slot)));
 }
-function paintGapBanner() {
-  const box = $("gapBanner"); if (!box) return;
-  const gaps = S.tab === "orders" ? orderGaps() : [];
-  box.hidden = !gaps.length;
-  if (box.hidden) return;
-  const today = manilaToday();
-  box.replaceChildren(icon("alert"), el("div", {},
-    el("b", {}, t("gapBanner", { n: gaps.length })),
-    ...gaps.map(({ o, why }) => el("div", { class: "away-row" },
-      el("button", { class: "linkish", type: "button", onclick: () => openOrder(o) }, "#" + o.num + " · " + (o.date === today ? t("today") : t("tomorrow")) + (o.slot ? " " + formatSlot12(o.slot) : "")),
-      el("span", {}, why)))));
-}
-
 let requests = 0;
 const beginRequest = () => { requests++; $("progress")?.classList.add("on"); };
 const endRequest = () => { requests=Math.max(0,requests-1); $("progress")?.classList.toggle("on",requests>0); };

@@ -13,6 +13,8 @@
   let PAY_LATER = (window.CDF_CONFIG || {}).features?.paymongo === true;
   const MAX = { reference: 6, payment_proof: 1 }, DAYS_AHEAD = 90, SLOT_LEAD = PO.slotLeadMinutes ?? 60, SEND_BYTES = 3 * 1024 * 1024, PICK_BYTES = 25 * 1024 * 1024;
   const root = document.getElementById("orderRoot");
+  const back = document.getElementById("backToRequests");
+  if (back) back.hidden = new URL(location.href).searchParams.get("from") !== "requests";
   // The shop's day (Manila, UTC+8 all year), wherever the buyer is
   const manilaDate = (plus = 0) => new Date(Date.now() + 8 * 3600e3 + plus * 86400e3).toISOString().slice(0, 10);
   // Today's slots are offered while at least SLOT_LEAD minutes remain before they end (the server checks the same)
