@@ -945,7 +945,7 @@ details > summary:hover { background: var(--surface-hover); border-radius: inher
 .day-head { align-items: flex-end; margin: 22px 0 14px; flex-wrap: wrap; row-gap: 8px; }
 .day-sum { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; font-size: 0.8125rem; color: var(--muted); }
 .sum-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.sum-item i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.sum-item svg.i { width: 14px; height: 14px; color: var(--c); }
 .sum-item b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .filters h3.grp { margin-top: 16px; }
@@ -2908,6 +2908,7 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
 #workspace .order .thumb { background: var(--sunk); }
 #workspace .order .o-name { margin-block: 3px; font-size: 1.06rem; }
 #workspace .order .o-card { font: 400 .8125rem/1.35 var(--sans); }
+#workspace .order :is(.o-vendor,.o-sub,.o-card) svg.i { width: 15px; height: 15px; color: currentColor; }
 #workspace .order .o-bottom { margin-top: 9px; padding-top: 8px; }
 #workspace .order .o-bottom .btn { min-height: 32px; }
 

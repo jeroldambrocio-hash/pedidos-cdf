@@ -189,7 +189,7 @@ function renderDay() {
   const c = (i) => day.filter((o) => stepOf(o) === i).length;
   const items = [[0, "sumPrep"], [1, "sumReady"], [2, "sumTransit"], [3, "sumDone"], ...(c(4) ? [[4, "sumFail"]] : []), ...(c(CANCELLED) ? [[CANCELLED, "sumCancel"]] : [])];
   const sum = $("summary"), sig = items.map(([i]) => c(i)).join(",");
-  sum.replaceChildren(...items.map(([i, k]) => el("span", { class: "sum-item", style: `--c:var(--${STEPS[i].k})` }, el("i", { "aria-hidden": "true" }), el("b", {}, String(c(i))), " " + t(k))));
+  sum.replaceChildren(...items.map(([i, k]) => el("span", { class: "sum-item", style: `--c:var(--${STEPS[i].k})` }, icon(STEP_ICON[i]), el("b", {}, String(c(i))), " " + t(k))));
   if (sum.dataset.sig && sum.dataset.sig !== sig && !prefersReducedMotion()) sum.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
   sum.dataset.sig = sig;
 
@@ -356,7 +356,7 @@ function orderCard(o) {
     // Lalamove: where the rider is, or that Lalamove dropped it
     ride?.ll_order_id && isOpen(o) ? el("span", { class: "tag " + (llDropped(o) ? "fail" : LL_ACTIVE.has(ride.status) ? "risk" : "") }, icon("truck"), "Lalamove · " + (t("ll_" + ride.status) || ride.status)) : null,
     // Payment: paid, or what is still owed (the amount only when prices are shown on screen)
-    due == null ? null : due <= 0 ? el("span", { class: "tag ok" }, icon("check"), t("payPaid")) : (isAdmin() && !archived ? el("button", { class: "tag due tag-btn", type: "button", disabled: busy, "aria-label": t("quickPayTap", { num: o.num }), title: t("quickPayOk"), onclick: (e) => { e.stopPropagation(); quickPay(o); } }, icon("clock"), pricesOn() ? t("payDue", { sum: paymentPesos(due) }) : t("payPending")) : el("span", { class: "tag due" }, icon("clock"), pricesOn() ? t("payDue", { sum: paymentPesos(due) }) : t("payPending"))), risk ? el("span", { class: "tag risk" }, icon("clock"), t("risk_" + risk)) : null, archived ? el("span", { class: "tag muted" }, icon("archive"), t("archived")) : null].filter(Boolean);
+    due == null ? null : due <= 0 ? el("span", { class: "tag ok" }, icon("paidReceipt"), t("payPaid")) : (isAdmin() && !archived ? el("button", { class: "tag due tag-btn", type: "button", disabled: busy, "aria-label": t("quickPayTap", { num: o.num }), title: t("quickPayOk"), onclick: (e) => { e.stopPropagation(); quickPay(o); } }, icon("clock"), pricesOn() ? t("payDue", { sum: paymentPesos(due) }) : t("payPending")) : el("span", { class: "tag due" }, icon("clock"), pricesOn() ? t("payDue", { sum: paymentPesos(due) }) : t("payPending"))), risk ? el("span", { class: "tag risk" }, icon("clock"), t("risk_" + risk)) : null, archived ? el("span", { class: "tag muted" }, icon("archive"), t("archived")) : null].filter(Boolean);
   const card = el("article", { class: "order k-" + k + (risk ? " at-risk" : "") + (S.selected.has(o.id) ? " picked" : "") + (busy ? " saving" : ""), "data-order": o.id },
     el("div", { class: "o-top" + (pick ? " picking" : "") }, pick,
       el("button", { class: "thumb-btn", type: "button", "aria-label": t("order", { num: o.num }) + " · " + (o.customer_name || t("noName")), onclick: open }, thumb(o)),
@@ -367,10 +367,10 @@ function orderCard(o) {
         tags.length ? el("div", { class: "o-tags" }, tags) : null,
         el("div", { class: "o-sub" },
           isAdmin() && feature("drivers") && S.cap.carrier && isOpen(o) ? el("span", { class: "o-driver" }, icon("truck"), o.carrier_email ? t(cur === 2 ? "driverOnRoute" : "driverAssigned", { name: memberName(o.carrier_email) }) : t("driverUnassigned")) : null,
-          /^\d{7,15}$/.test(phone) ? el("a", { href: "tel:+" + phone }, icon("phone"), phoneNice(phone)) : null,
-          pickup ? pickupLine(o) : o.address ? el("a", { class: "o-addr", href: mapsUrl(o.address), target: "_blank", rel: "noopener" }, icon("map"), o.address) : el("span", { class: "note" }, t("noAddress"))),
+          /^\d{7,15}$/.test(phone) ? el("a", { href: "tel:+" + phone }, icon("orderPhone"), phoneNice(phone)) : null,
+          pickup ? pickupLine(o) : o.address ? el("a", { class: "o-addr", href: mapsUrl(o.address), target: "_blank", rel: "noopener" }, icon("locationPin"), o.address) : el("span", { class: "note" }, t("noAddress"))),
         cancelled && o.cancel_reason ? el("div", { class: "o-cancel" }, el("b", {}, t("cancelReasonShort")), " " + o.cancel_reason) : null,
-        o.card_message || o.notes ? el("div", { class: "o-card" }, icon("note"), o.card_message || o.notes) : null),
+        o.card_message || o.notes ? el("div", { class: "o-card" }, icon("giftNote"), o.card_message || o.notes) : null),
       statusSel),
     el("div", { class: "o-bottom" }, stepper(o),
       el("div", { class: "actions" },
@@ -419,7 +419,7 @@ function floristPicker(o) {
       if (!r.error) { upsertLocal(r.data); render(); }
     } });
   });
-  return el("label", { class: "o-vendor" + (o.vendor_email ? "" : " unset") }, icon("flower"), s);
+  return el("label", { class: "o-vendor" + (o.vendor_email ? "" : " unset") }, icon("florist"), s);
 }
 
 // ---------- bulk actions ----------
