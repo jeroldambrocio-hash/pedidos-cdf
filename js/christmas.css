@@ -68,3 +68,28 @@ body.christmas {
 .season-row label { color: var(--fg); font-size: .8125rem; font-weight: 500; }
 .season-row select { min-height: 34px; padding-block: 4px; font-size: .8125rem; }
 @media (max-width: 560px) { .season-row select { width: 100%; min-height: 44px; } }
+.christmas-delivery { display: none; pointer-events: none; }
+@media (min-width: 861px) and (min-height: 700px) {
+  .christmas .rail[data-expanded="true"] > .christmas-delivery {
+    display: block; position: absolute; inset: auto 12px 118px auto; width: 132px; opacity: .92;
+  }
+}
+.christmas-delivery svg { display: block; width: 100%; }
+.christmas-santa { animation: chimney-santa 8.4s ease-in-out infinite; }
+.christmas-gift { animation: chimney-gift 8.4s ease-in-out infinite; }
+@keyframes chimney-santa {
+  0%, 100% { transform: translate(-15px, 0); opacity: 0; }
+  12%, 27% { transform: translate(0, 0); opacity: 1; }
+  45%, 52% { transform: translate(22px, 2px); opacity: 1; }
+  71%, 95% { transform: translate(22px, 39px); opacity: 0; }
+}
+@keyframes chimney-gift {
+  0%, 22% { transform: translate(-3px, 0); opacity: 0; }
+  28% { transform: translate(-3px, 0); opacity: 1; }
+  39% { transform: translate(0, 17px); opacity: 1; }
+  45%, 100% { transform: translate(0, 31px); opacity: 0; }
+}
+:root[data-motion="reduced"] :is(.christmas-santa,.christmas-gift) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.christmas-santa,.christmas-gift) { animation: none; }
+}
