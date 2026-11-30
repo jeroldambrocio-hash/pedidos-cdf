@@ -24,13 +24,6 @@ body.christmas {
   98% { transform: translate3d(9px, 52px, 0); opacity: 0; }
 }
 .christmas .rail-emblem .santa-hat, .christmas .rail-emblem .emblem-snow { pointer-events: none; }
-@media (min-width: 861px) {
-  .christmas .rail[data-expanded="true"] .rail-emblem::before {
-    content: ""; position: absolute; inset: auto auto 0 calc(100% + 5px); width: 25px; height: 35px;
-    background: url("../img/christmas-tree.svg") center / contain no-repeat;
-    pointer-events: none;
-  }
-}
 .christmas #mLabel::before {
   content: ""; display: inline-block; width: 15px; height: 13px; margin-inline-end: 3px;
   background: url("../img/christmas-holly.svg") center / contain no-repeat; pointer-events: none;
