@@ -61,7 +61,7 @@ const I18N = {
     // Requests from the public order form (Phase 3)
     tabRequests: "Solicitudes", reqSub: "Lo que los clientes envían desde el formulario de pedido. Al aceptar una, se convierte en pedido.", reqFilterLabel: "Mostrar",
     reqF_open: "Por revisar", reqF_accepted: "Aceptadas", reqF_rejected: "Rechazadas", reqTabCount: "Solicitudes · {n} por revisar",
-    christmasTheme: "Tema navideño", christmasToggle: "Activar o desactivar",
+    seasonLabel: "Temporada", seasonStandard: "Estándar", seasonChristmas: "Navidad",
     ncAll: "Todas", ncUnread: "Sin leer", ncUnreadCount: "{n} sin leer", ncMarkAll: "Marcar todas como leídas",
     ncEmpty: "Estás al día", ncLoading: "Cargando notificaciones…", ncLoadError: "No se pudieron comprobar los pedidos. Vuelve a intentarlo desde Pedidos.",
     ncStorageError: "Este navegador no ha podido guardar el historial de notificaciones.",
@@ -475,7 +475,7 @@ const I18N = {
     // Requests from the public order form (Phase 3)
     tabRequests: "Requests", reqSub: "What customers sent from the order form. Accepting one turns it into an order.", reqFilterLabel: "Show",
     reqF_open: "To review", reqF_accepted: "Accepted", reqF_rejected: "Rejected", reqTabCount: "Requests · {n} to review",
-    christmasTheme: "Christmas theme", christmasToggle: "Toggle theme",
+    seasonLabel: "Season", seasonStandard: "Standard", seasonChristmas: "Christmas",
     ncAll: "All", ncUnread: "Unread", ncUnreadCount: "{n} unread", ncMarkAll: "Mark all as read",
     ncEmpty: "You’re all caught up", ncLoading: "Loading notifications…", ncLoadError: "Orders could not be checked. Try again from Orders.",
     ncStorageError: "This browser could not save your notification history.",

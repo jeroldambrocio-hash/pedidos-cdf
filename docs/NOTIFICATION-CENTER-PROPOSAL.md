@@ -2,7 +2,7 @@
 
 ## Prototipo local
 
-- Campana personal disponible en todas las secciones del panel. El tema navideño se controla en **Preferencias → Tema navideño**. También se puede previsualizar con `?holiday=1` o comparar con `?holiday=0`.
+- Campana personal disponible en todas las secciones del panel. El administrador elige **Estándar** o **Navidad** en **Preferencias → Temporada**. La selección se guarda en este navegador. También se puede previsualizar con `?holiday=1` o comparar con `?holiday=0`.
 - El centro se activa con `notificationCenter: true`. El servidor de demo lo activa con Supabase simulado. La configuración de producción conserva sus opciones.
 - Se reutilizan las suscripciones del panel a pedidos, solicitudes y conversaciones. El navegador guarda hasta 160 avisos o 30 días de actividad observada, por cuenta y origen. Guarda identificadores, tipo, fecha y estado de lectura. Los títulos se traducen al mostrar, y las referencias se resuelven desde los registros que la sesión puede consultar.
 - Admin recibe pedidos nuevos, solicitudes, cambios de asignación, conversaciones, entregas e incidencias. Floristas y repartidores ven avisos vinculados a sus propias asignaciones. El prototipo muestra pasos relevantes de entrega y evita avisar de mensajes propios o de una conversación abierta. Los mensajes mostrados son los de las conversaciones existentes del panel. El cliente del formulario público no dispone de un canal de mensajes independiente.

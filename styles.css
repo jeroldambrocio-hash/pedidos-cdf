@@ -2924,6 +2924,7 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
   #workspace .list > .entry .when::before { top: .43em; }
   #workspace .list > .entry .when::after { display: none; }
 }
+#completedSlot:not(:empty) { margin-bottom: 12px; }
 .completed-orders { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
 .completed-rows { padding: 0 8px 8px; }
 .completed-row { background: var(--surface); border: 1px solid var(--line); }

@@ -55,3 +55,6 @@ body.christmas {
   .christmas .rail::before { bottom: 34px; }
   .christmas-flake:nth-of-type(even) { display: none; }
 }
+.season-row label { color: var(--fg); font-size: .8125rem; font-weight: 500; }
+.season-row select { min-height: 34px; padding-block: 4px; font-size: .8125rem; }
+@media (max-width: 560px) { .season-row select { width: 100%; min-height: 44px; } }

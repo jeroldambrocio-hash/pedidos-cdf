@@ -589,7 +589,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       assert.equal(await p.locator("#account .mrow:visible").count(), 0);
       await p.locator('#account [data-goto="prefs"]').click();
       assert.equal(await p.locator("#account .mrow:visible").count(), 7);
-      assert(await p.locator("#christmasToggle").isVisible());
+      assert(await p.locator("#seasonSelect").isVisible());
       assert.equal(await p.evaluate(() => document.activeElement.classList.contains("mback")), true);
       const row = await p.locator('#account .mview[data-view="prefs"] .mrow').first().evaluate((r) => { const a = r.firstElementChild.getBoundingClientRect(), b = r.lastElementChild.getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 4 && b.left > a.right; });
       assert(row, "label and control side by side on desktop");

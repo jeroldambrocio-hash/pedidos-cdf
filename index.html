@@ -65,7 +65,7 @@
           <div class="mrow"><span data-i18n="textSize">Text size</span><div class="seg"><button type="button" data-size="" data-i18n="normal">Normal</button><button type="button" data-size="lg" data-i18n="large">Large</button></div></div>
           <div class="mrow"><span data-i18n="motion">Animations</span><div class="seg"><button type="button" data-motion-set="full" data-i18n="motionFull">Full</button><button type="button" data-motion-set="reduced" data-i18n="motionReduced">Reduced</button></div></div>
           <div class="mrow"><span data-i18n="sounds">Sounds</span><div class="seg"><button type="button" data-sound-set="on" data-i18n="soundOn">On</button><button type="button" data-sound-set="off" data-i18n="soundOff">Off</button></div></div>
-          <div class="mrow"><span data-i18n="christmasTheme">Christmas theme</span><button id="christmasToggle" class="btn" type="button" aria-pressed="false" data-i18n="christmasToggle">Toggle theme</button></div>
+          <div class="mrow season-row" id="seasonRow" hidden><label for="seasonSelect" data-i18n="seasonLabel">Season</label><select class="input" id="seasonSelect"><option value="standard" data-i18n="seasonStandard">Standard</option><option value="christmas" data-i18n="seasonChristmas">Christmas</option></select></div>
           <div class="mrow notif-row"><span class="notif-label"><span data-i18n="notifications">Notifications</span><small id="notifState"></small></span><button class="btn notif-btn" id="notifBtn" type="button"></button></div>
         </div>
         <div class="mview" data-view="account" hidden>
@@ -204,6 +204,7 @@
           </div>
         </details>
         <div class="bulk" id="bulk" hidden role="toolbar" data-i18n-aria="bulkActions"></div>
+        <div id="completedSlot"></div>
         <div id="list" class="list timeline" aria-busy="true"></div>
       </main>
     </div>

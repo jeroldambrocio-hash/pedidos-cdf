@@ -1,6 +1,6 @@
 /* This visual layer is shared by all signed-in sections. */
 const christmasKey = "cdf-christmas";
-const christmasButton = $("christmasToggle");
+const seasonSelect = $("seasonSelect");
 const christmasQuery = new URL(location.href).searchParams.get("holiday");
 let christmasOn = christmasQuery === null ? pref(christmasKey) === "on" : christmasQuery === "1";
 let christmasScene, christmasOrnaments;
@@ -22,10 +22,12 @@ function paintChristmas() {
   if (visible) drawChristmas();
   document.body.classList.toggle("christmas", visible);
   if (christmasScene) christmasScene.hidden = christmasOrnaments.hidden = !visible;
-  christmasButton.setAttribute("aria-pressed", String(christmasOn));
+  $("seasonRow").hidden = !isAdmin();
+  seasonSelect.value = christmasOn ? "christmas" : "standard";
 }
-christmasButton.onclick = () => {
-  christmasOn = !christmasOn;
+seasonSelect.onchange = () => {
+  if (!isAdmin()) return;
+  christmasOn = seasonSelect.value === "christmas";
   savePref(christmasKey, christmasOn ? "on" : "off");
   const url = new URL(location.href);
   url.searchParams.delete("holiday");

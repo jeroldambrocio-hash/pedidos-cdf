@@ -77,7 +77,7 @@ const capture = async (page, name) => {
     }
     await page.locator("#accountBtn").click();
     await page.locator('#account [data-goto="prefs"]').click();
-    await page.locator("#christmasToggle").click();
+    await page.locator("#seasonSelect").selectOption("standard");
     assert.equal(await page.locator("body.christmas").count(), 0);
     assert(!(await page.locator(".christmas-scene").isVisible()));
     await page.keyboard.press("Escape");

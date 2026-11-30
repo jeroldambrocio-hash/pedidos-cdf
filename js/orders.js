@@ -8,7 +8,7 @@ function renderOrders() {
   const florist = isFlorist();
   $("ordersView").classList.toggle("solo", !isStaff() && !florist);
   $("ordersView").classList.toggle("florist", florist);
-  if (!isStaff()) { if (florist) renderCal(); renderAgenda(); renderAttentionPanel([]); return; }
+  if (!isStaff()) { $("completedSlot").replaceChildren(); if (florist) renderCal(); renderAgenda(); renderAttentionPanel([]); return; }
   renderCal(); renderDay(); renderTools();
 }
 
@@ -207,15 +207,17 @@ function renderDay() {
   sum.dataset.sig = sig;
 
   const box = $("list");
-  const previousGroup = box.querySelector(".completed-orders");
+  const completedSlot = $("completedSlot");
+  const previousGroup = completedSlot.firstElementChild;
   if (previousGroup && !previousGroup.hasAttribute("data-forced")) completedGroupOpen = previousGroup.open;
   const groupFocused = previousGroup?.firstElementChild === document.activeElement;
   if (!S.selecting) {
-    for (const row of box.querySelectorAll(".completed-row")) {
+    for (const row of completedSlot.querySelectorAll(".completed-row")) {
       if (!row.dataset.bulk) row.open ? expandedCompleted.add(row.dataset.id) : expandedCompleted.delete(row.dataset.id);
     }
   }
   box.replaceChildren();
+  completedSlot.replaceChildren();
   box.setAttribute("aria-busy", String(!S.loaded));
   const empty = (title, sub, action) => box.append(el("div", { class: "empty" }, el("img", { src: "/img/emblem.webp", alt: "" }), el("b", {}, title), sub ? el("span", {}, sub) : null, action));
   if (S.loadError && !S.loaded) { empty(t("loadFail"), null, el("button", { class: "btn", type: "button", onclick: () => loadOrders() }, t("retry"))); return; }
@@ -240,7 +242,7 @@ function renderDay() {
       el("summary", {}, t("st_completed"), el("span", { class: "count neutral" }, String(completed.length))),
       el("div", { class: "completed-rows" }, ...completed));
     group.open = forced || completedGroupOpen;
-    box.append(group);
+    completedSlot.append(group);
     if (groupFocused) group.firstElementChild.focus({ preventScroll: true });
   }
   if(firstDraw){stagger(box);box.dataset.entered="true";}
@@ -465,7 +467,7 @@ function renderBulk() {
   };
   fill(bar, 
     el("span", { class: "num" }, t("nSelected", { n: picked.length })),
-    el("button", { class: "btn", type: "button", onclick: () => { [...document.querySelectorAll("#list :is(.entry,.completed-row)[data-id]")].forEach((c) => S.selected.add(c.dataset.id)); renderDay(); } }, t("selectAll")),
+    el("button", { class: "btn", type: "button", onclick: () => { [...document.querySelectorAll("#list .entry[data-id], #completedSlot .completed-row[data-id]")].forEach((c) => S.selected.add(c.dataset.id)); renderDay(); } }, t("selectAll")),
     vend,
     el("button", { class: "btn", type: "button", disabled: !picked.some((o) => stepOf(o) === 0), onclick: () => bulkUpdate(picked.filter((o) => stepOf(o) === 0), { status: "Ready", delivery: "-" }) }, t("actReady")),
     S.cap.archive ? el("button", { class: "btn", type: "button", disabled: !picked.length, onclick: () => setArchived(picked, true) }, icon("archive"), t("archive")) : null,
