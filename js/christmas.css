@@ -1,9 +1,11 @@
 /* Seasonal decoration only. Every layer is out of flow and non-interactive. */
-body.christmas {
+/* The glow lives on the fixed scene, not on body: on a short page body ends above the bottom of the
+   screen and its background would stop there and start again. */
+.christmas-scene {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
   background: radial-gradient(ellipse at 100% 3%, rgb(84 43 48 / .29), transparent 38%),
-    radial-gradient(ellipse at 9% 100%, rgb(32 56 45 / .36), transparent 46%), var(--bg);
+    radial-gradient(ellipse at 9% 100%, rgb(32 56 45 / .36), transparent 46%);
 }
-.christmas-scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 .christmas #root { position: relative; }
 .christmas .rail::before {
   content: ""; position: absolute; inset: auto 0 46px; height: 188px; pointer-events: none;
@@ -47,9 +49,9 @@ body.christmas {
   50% { transform: translateY(4px) rotate(1.4deg); }
 }
 :root[data-motion="reduced"] :is(.christmas-flake,.christmas-ornaments g) { animation: none; }
-:root[data-theme="light"] body.christmas {
+:root[data-theme="light"] .christmas-scene {
   background: radial-gradient(ellipse at 100% 3%, #f4e9e7, transparent 38%),
-    radial-gradient(ellipse at 9% 100%, #e7efe9, transparent 46%), var(--bg);
+    radial-gradient(ellipse at 9% 100%, #e7efe9, transparent 46%);
 }
 @media (max-width: 860px) {
   .christmas .rail::before { bottom: 34px; }
