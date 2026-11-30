@@ -75,10 +75,16 @@ body.christmas {
   }
 }
 .christmas-delivery svg { display: block; width: 100%; }
+.christmas-reindeer { animation: chimney-reindeer-flight 8.4s ease-in-out infinite; }
 .christmas-santa { animation: chimney-santa 8.4s ease-in-out infinite; }
 .christmas-gift { animation: chimney-gift 8.4s ease-in-out infinite; }
+@keyframes chimney-reindeer-flight {
+  0%, 100% { transform: translate(15px, -2px); opacity: 0; }
+  12%, 29% { transform: translate(0, 0); opacity: 1; }
+  48%, 95% { transform: translate(-24px, -12px); opacity: 0; }
+}
 @keyframes chimney-santa {
-  0%, 100% { transform: translate(-15px, 0); opacity: 0; }
+  0%, 100% { transform: translate(15px, 0); opacity: 0; }
   12%, 27% { transform: translate(0, 0); opacity: 1; }
   45%, 52% { transform: translate(22px, 2px); opacity: 1; }
   71%, 95% { transform: translate(22px, 39px); opacity: 0; }
@@ -89,7 +95,7 @@ body.christmas {
   39% { transform: translate(0, 17px); opacity: 1; }
   45%, 100% { transform: translate(0, 31px); opacity: 0; }
 }
-:root[data-motion="reduced"] :is(.christmas-santa,.christmas-gift) { animation: none; }
+:root[data-motion="reduced"] :is(.christmas-reindeer,.christmas-santa,.christmas-gift) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.christmas-santa,.christmas-gift) { animation: none; }
+  :is(.christmas-reindeer,.christmas-santa,.christmas-gift) { animation: none; }
 }
