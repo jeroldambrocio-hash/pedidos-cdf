@@ -150,7 +150,7 @@ function renderFilters(day) {
       el("span", { style: color ? `color:var(--${color === "all" ? "all-solid" : color})` : "color:var(--faint)" }, icon(glyph)), label, c);
   };
   const risky = n((o) => !!riskOf(o)), unassigned = n((o) => !o.vendor_email);
-  fill(box, 
+  fill($("filterStatuses"),
     el("h3", {}, t("statusH")),
     isAdmin() ? row("attention", t("attention"), "alert", n((o) => attentionIds.has(o.id)), "prep") : null,
     row(null, t("allOrders"), "orders", n(() => true), "all"),
@@ -158,7 +158,14 @@ function renderFilters(day) {
     ...STEPS.map((s, i) => i === CANCELLED && !n((o) => stepOf(o) === i) && S.filter !== i ? null : row(i, stepName(i), STEP_ICON[i], n((o) => stepOf(o) === i && (i !== 3 || !isCompleted(o))), s.k)),
     n(isCompleted) || S.filter === "completed" ? row("completed", t("st_completed"), "check", n(isCompleted), "done") : null,
     !S.hits && risky ? row("risk", t("summaryRisk"), "alert", risky, null) : null,
-    unassigned ? row("unassigned", t("summaryUnassigned"), "user", unassigned, null) : null,
+    unassigned ? row("unassigned", t("summaryUnassigned"), "user", unassigned, null) : null);
+  const active = Number(!!S.kind) + Number(!!S.chan);
+  const indicator = $("filterActiveCount");
+  indicator.hidden = !active;
+  indicator.textContent = active ? String(active) : "";
+  if (active) indicator.setAttribute("aria-label", t("activeFilters", { n: active }));
+  else indicator.removeAttribute("aria-label");
+  fill($("filterOptions"),
     // Type (12/11/2026): delivery or pickup, combined with the status and the channel
     ...(S.cap.pickupMode ? [el("h3", { class: "grp" }, t("kindH")),
       ...[["delivery", "truck"], ["pickup", "box"]].map(([k, glyph]) => el("button", { class: "filter kind-filter", type: "button", "data-kind": k, "aria-pressed": String(S.kind === k), onclick: () => setKind(S.kind === k ? null : k) },
@@ -500,7 +507,7 @@ async function showArchived() {
 // ---------- sidebar tools: archive delivered, CSV ----------
 function renderTools() {
   const box = $("adminTools");
-  box.hidden = !isStaff();
+  $("sidebarTools").hidden = !isStaff();
   if (!isStaff()) return;
   const delivered = S.orders.filter((o) => o.delivery === "Delivered" && o.date < S.today);
   fill(box, 

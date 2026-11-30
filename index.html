@@ -155,9 +155,18 @@
             <div class="cal-foot"><button class="btn primary block" id="newBtn" type="button" hidden><span class="svg-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span data-i18n="newOrder">New order</span><kbd>N</kbd></button></div>
           </div>
           <div class="panel" style="display:grid;gap:4px">
-            <div class="filters" id="filters"></div>
-            <p class="note" style="margin:10px 4px 0" data-i18n="flowHint">Preparing → Ready → On the way → Delivered. The customer gets an automatic email when it goes out.</p>
-            <div class="side-tools" id="adminTools" hidden></div>
+            <div class="filters" id="filters">
+              <div id="filterStatuses"></div>
+              <details class="sidebar-disclosure" id="advancedFilters">
+                <summary><span data-i18n="moreFilters">More filters</span><span id="filterActiveCount" class="count neutral" hidden></span></summary>
+                <div id="filterOptions"></div>
+              </details>
+            </div>
+            <details class="sidebar-disclosure" id="sidebarTools" hidden>
+              <summary><span data-i18n="orderTools">Tools</span></summary>
+              <div class="side-tools" id="adminTools"></div>
+              <p class="note sidebar-flow" data-i18n="flowHint">Preparing → Ready → In transit → Delivered. The customer gets an automatic email when it goes out.</p>
+            </details>
           </div>
           </div>
         </div>

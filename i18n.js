@@ -266,7 +266,7 @@ const I18N = {
     searchFailed: "No se pudo completar la búsqueda. Vuelve a intentarlo.",
     searchLimit: "Se muestran 200 resultados. Especifica más la búsqueda.",
     // panel (rediseño)
-    statusH: "Estado", channelH: "Canal", allStatuses: "Todos los estados", accountMenu: "Cuenta y ajustes", expandNav: "Desplegar barra lateral", collapseNav: "Plegar barra lateral",
+    moreFilters: "Más filtros", orderTools: "Herramientas", activeFilters: "Filtros activos: {n}", statusH: "Estado", channelH: "Canal", allStatuses: "Todos los estados", accountMenu: "Cuenta y ajustes", expandNav: "Desplegar barra lateral", collapseNav: "Plegar barra lateral",
     openNav: "Abrir navegación", closeNav: "Cerrar navegación", sections: "Secciones", settings: "Ajustes",
     changePassword: "Cambiar contraseña", newPass: "Nueva contraseña", repeatPass: "Repite la contraseña", passMin: "La contraseña debe tener al menos 8 caracteres.",
     passMismatch: "Las contraseñas no coinciden.", passChanged: "Contraseña cambiada. Úsala la próxima vez que entres.", savePassword: "Guardar contraseña", accountOf: "Cuenta: {email}",
@@ -680,7 +680,7 @@ const I18N = {
     searchFailed: "Search could not be completed. Please try again.",
     searchLimit: "Showing 200 results. Please narrow your search.",
     // panel (redesign)
-    statusH: "Status", channelH: "Channel", allStatuses: "All statuses", accountMenu: "Account and settings", expandNav: "Expand sidebar", collapseNav: "Collapse sidebar",
+    moreFilters: "More filters", orderTools: "Tools", activeFilters: "Active filters: {n}", statusH: "Status", channelH: "Channel", allStatuses: "All statuses", accountMenu: "Account and settings", expandNav: "Expand sidebar", collapseNav: "Collapse sidebar",
     openNav: "Open navigation", closeNav: "Close navigation", sections: "Sections", settings: "Settings",
     changePassword: "Change password", newPass: "New password", repeatPass: "Repeat the password", passMin: "The password needs at least 8 characters.",
     passMismatch: "The passwords don't match.", passChanged: "Password changed. Use it next time you sign in.", savePassword: "Save password", accountOf: "Account: {email}",

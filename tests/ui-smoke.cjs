@@ -1051,6 +1051,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       await p.locator("#bulk").getByRole("button", { name: "Done" }).click();
     });
     await step("Archive delivered (keeps history), with undo", async () => {
+      if (await p.locator("#sidebarTools").getAttribute("open") === null) await p.locator("#sidebarTools > summary").click();
       await p.locator("#adminTools").getByRole("button", { name: /Archive delivered/ }).click();
       await p.locator(".dialog").getByRole("button", { name: "Archive" }).click();
       await p.waitForTimeout(600);
@@ -1058,6 +1059,7 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
     });
     await step("CSV export downloads a file; formulas and line breaks are neutralised (A12)", async () => {
       await p.evaluate(() => Object.assign(window.__orders.find((x) => x.num === "0124"), { notes: "\t=1+1", card_message: "X\rY", address: " @SUM(A1)" }));
+      if (await p.locator("#sidebarTools").getAttribute("open") === null) await p.locator("#sidebarTools > summary").click();
       await p.locator("#adminTools").getByRole("button", { name: "Export CSV" }).click();
       const [dl] = await Promise.all([p.waitForEvent("download"), p.locator(".sheet").getByRole("button", { name: "Download" }).click()]);
       assert(dl.suggestedFilename().endsWith(".csv"));

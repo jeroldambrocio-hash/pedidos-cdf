@@ -2953,3 +2953,13 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
 }
 :root[data-motion="reduced"] :is(.attention-panel,.completed-row) > summary,
 :root[data-motion="reduced"] :is(.attention-panel,.completed-row) > summary::after { transition: none; }
+#ordersView .sidebar-disclosure { margin-top: 5px; border-top: 1px solid var(--line-soft); }
+#ordersView .sidebar-disclosure > summary {
+  display: flex; align-items: center; gap: 7px; min-height: 36px; padding-inline-start: 8px;
+  color: var(--muted); font-size: .8125rem; font-weight: 600;
+}
+#ordersView .sidebar-disclosure > summary:hover, #ordersView .sidebar-disclosure[open] > summary { color: var(--fg); }
+#ordersView #filterOptions > h3:first-child { margin-top: 6px; }
+#ordersView #sidebarTools .side-tools { padding-top: 0; margin-top: 0; border-top: 0; }
+#ordersView .sidebar-flow { margin: 6px 8px; }
+@media (pointer: coarse) { #ordersView .sidebar-disclosure > summary { min-height: 44px; } }
