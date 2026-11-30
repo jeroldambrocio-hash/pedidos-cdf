@@ -17,6 +17,9 @@ window.CDF_CONFIG = {
   // paymongo: "Charge with PayMongo" in Requests (needs the cdf-paymongo function and its migration).
   // publicOrder: the public order form (/pedido.html). Off: the page only says it is not open yet and
   // never calls the server. The server has its own switch too (secret PUBLIC_ORDER=on in cdf-public-order).
+  // season: the look for the whole team. "christmas" shows the Christmas theme to everyone once published;
+  // "standard" turns it off. An admin can preview the other one on his own device in Preferences → Season.
+  season: "christmas",
   features: { tracking: false, drivers: false, orderChats: true, directChats: false, publicOrder: true, paymongo: false },
   // Public order form. turnstileSiteKey: Cloudflare Turnstile's public site key (its secret goes in the
   // function as TURNSTILE_SECRET). The form does not work without it once the server asks for the check.

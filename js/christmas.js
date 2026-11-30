@@ -2,7 +2,11 @@
 const christmasKey = "cdf-christmas";
 const seasonSelect = $("seasonSelect");
 const christmasQuery = new URL(location.href).searchParams.get("holiday");
-let christmasOn = christmasQuery === null ? pref(christmasKey) === "on" : christmasQuery === "1";
+// The team's season comes from config.js (season: "christmas" | "standard"), so everyone sees the same one.
+// An admin's choice in Preferences → Season only changes his own device (a preview); ?holiday=1/0 too.
+const christmasTeam = () => window.CDF_CONFIG?.season === "christmas";
+const christmasOwn = () => { const v = pref(christmasKey); return v === "on" ? true : v === "off" ? false : null; };
+let christmasOn = christmasQuery !== null ? christmasQuery === "1" : christmasOwn() ?? christmasTeam();
 let christmasScene, christmasOrnaments;
 const drawChristmas = () => {
   if (!christmasScene) {
@@ -31,7 +35,8 @@ function paintChristmas() {
 seasonSelect.onchange = () => {
   if (!isAdmin()) return;
   christmasOn = seasonSelect.value === "christmas";
-  savePref(christmasKey, christmasOn ? "on" : "off");
+  // Back to the team's season: nothing kept on this device, so a later change in config.js reaches it too
+  savePref(christmasKey, christmasOn === christmasTeam() ? "" : christmasOn ? "on" : "off");
   const url = new URL(location.href);
   url.searchParams.delete("holiday");
   history.replaceState(history.state, "", url);
