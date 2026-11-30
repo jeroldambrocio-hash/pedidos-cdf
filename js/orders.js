@@ -207,6 +207,9 @@ function renderDay() {
   sum.dataset.sig = sig;
 
   const box = $("list");
+  const previousGroup = box.querySelector(".completed-orders");
+  if (previousGroup && !previousGroup.hasAttribute("data-forced")) completedGroupOpen = previousGroup.open;
+  const groupFocused = previousGroup?.firstElementChild === document.activeElement;
   if (!S.selecting) {
     for (const row of box.querySelectorAll(".completed-row")) {
       if (!row.dataset.bulk) row.open ? expandedCompleted.add(row.dataset.id) : expandedCompleted.delete(row.dataset.id);
@@ -231,9 +234,15 @@ function renderDay() {
     if (isCompleted(o)) completed.push(completedEntry(o, withDate));
     else box.append(timelineEntry(o, withDate));
   }
-  if (completed.length) box.append(el("section", { class: "completed-orders" },
-    el("h3", {}, t("st_completed"), el("span", { class: "count neutral" }, String(completed.length))),
-    ...completed));
+  if (completed.length) {
+    const forced = S.selecting || S.filter === "completed";
+    const group = el("details", { class: "completed-orders", "data-forced": forced || null },
+      el("summary", {}, t("st_completed"), el("span", { class: "count neutral" }, String(completed.length))),
+      el("div", { class: "completed-rows" }, ...completed));
+    group.open = forced || completedGroupOpen;
+    box.append(group);
+    if (groupFocused) group.firstElementChild.focus({ preventScroll: true });
+  }
   if(firstDraw){stagger(box);box.dataset.entered="true";}
   renderBulk();
 }
@@ -265,6 +274,7 @@ function completedEntry(o, withDate) {
   row.addEventListener("toggle", () => { if (row.open) mountCard(); });
   return row;
 }
+let completedGroupOpen = false;
 const expandedCompleted = new Set();
 let attentionIds = new Set();
 
