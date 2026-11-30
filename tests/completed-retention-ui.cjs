@@ -9,7 +9,7 @@ try{const ctx=await browser.newContext({viewport:{width:1280,height:900},reduced
 await ctx.route('**/*',r=>r.request().url().includes('supabase.min.js')?r.fulfill({body:mock,contentType:'text/javascript'}):r.request().url().startsWith('http://127.0.0.1')?r.continue():r.fulfill({body:'',contentType:'text/css'}));
 const p=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.waitForFunction(()=>S.loaded);
 const id=await p.evaluate(async()=>{const o=__orders.find(o=>o.num==='0127');o.delivery='Delivered';o.completed=true;o.fulfilled_at=new Date().toISOString();const pr=__prices.find(p=>p.order_id===o.id);pr.paid=pr.amount;await loadOrders();return o.id;});
-const card=p.locator('article.order[data-order="'+id+'"]');assert.equal(await card.locator('.badge.s-done').innerText(),'Completed');
+await p.locator('.completed-row[data-id="'+id+'"] summary').click(); const card=p.locator('article.order[data-order="'+id+'"]');assert.equal(await card.locator('.badge.s-done').innerText(),'Completed');
 await card.locator('.o-name').click();await p.locator('.sheet').waitFor();assert.equal(await p.getByRole('button',{name:'Move to trash',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Delete',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'Archive',exact:true}).count(),1);await p.keyboard.press('Escape');
 console.log('ok Completed label, archive available, no trash/delete for successful order');
 await p.evaluate(()=>setFilter('completed'));assert.equal(await p.locator('article.order').count(),1);await p.evaluate(()=>setFilter(null));

@@ -130,24 +130,38 @@ async function llDetect() {
 // The Lalamove row of every loaded order (admins: all; a florist: hers), kept live. Used by the cards
 // (rider booked → follow it instead of marking by hand) and by the office banner (Lalamove dropped it).
 S.ll = new Map();
-let llAllChan = null;
+let llAllChan = null, llRowsPending = null;
 const LL_FAILED = new Set(["CANCELED", "REJECTED", "EXPIRED"]);
 async function llLoadRows() {
   if (S.me?.role !== "admin" && S.me?.role !== "vendor") return;
   const gen = sessionNow();
-  const ids = S.orders.filter((o) => !o.archived_at && (isOpen(o) || o.cancelled_at)).map((o) => o.id);
-  const next = new Map();
-  for (let i = 0; i < ids.length; i += 200) {
-    const { data, error } = await sb.from("cdf_lalamove").select("*").in("order_id", ids.slice(i, i + 200));
-    if (error || stale(gen)) return; // no table yet (migration 029) or no access: nothing to show
-    (data || []).forEach((r) => next.set(r.order_id, r));
+  const request = { orders: S.orders, changes: new Map() };
+  llRowsPending = request;
+  try {
+    const ids = request.orders.filter((o) => !o.archived_at && (isOpen(o) || o.cancelled_at)).map((o) => o.id);
+    const next = new Map();
+    for (let i = 0; i < ids.length; i += 200) {
+      const { data, error } = await sb.from("cdf_lalamove").select("*").in("order_id", ids.slice(i, i + 200));
+      if (error || stale(gen) || llRowsPending !== request) return false;
+      (data || []).forEach((r) => next.set(r.order_id, r));
+    }
+    if (stale(gen) || llRowsPending !== request) return false;
+    for (const [id, row] of request.changes) row ? next.set(id, row) : next.delete(id);
+    const updated = next.size > 0 || S.ll.size > 0;
+    S.ll = next;
+    if (!llAllChan && sb.channel) llAllChan = sb.channel("ll-all").on("postgres_changes", { event: "*", schema: "public", table: "cdf_lalamove" }, (p) => {
+      const r = p.new && p.new.order_id ? p.new : null;
+      const id = r?.order_id || p.old?.order_id;
+      if (id) {
+        if (llRowsPending) llRowsPending.changes.set(id, r);
+        if (r) S.ll.set(id, r); else S.ll.delete(id);
+      }
+      render();
+    }).subscribe();
+    return updated;
+  } finally {
+    if (llRowsPending === request) llRowsPending = null;
   }
-  S.ll = next;
-  if (!llAllChan && sb.channel) llAllChan = sb.channel("ll-all").on("postgres_changes", { event: "*", schema: "public", table: "cdf_lalamove" }, (p) => {
-    const r = p.new && p.new.order_id ? p.new : null;
-    if (r) S.ll.set(r.order_id, r); else if (p.old?.order_id) S.ll.delete(p.old.order_id);
-    render();
-  }).subscribe();
 }
 const llRowOf = (o) => S.ll?.get(o.id) || null;
 // A rider is booked and still on it

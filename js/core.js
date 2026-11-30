@@ -321,12 +321,12 @@ async function loadOrders() {
     await attachPrices(rows);
     if (stale(gen)) return false;
     S.orders = rows;
-    // Riders booked for these orders: extra information, never a reason for the list not to load
-    if (typeof llLoadRows === "function") await llLoadRows().catch(() => {});
-    if (stale(gen)) return false;
     S.range = [from, to]; S.loaded = true; S.loadError = false;
     setConnection(null);
     render();
+    // Show orders first; rider status can arrive independently.
+    if (typeof llLoadRows === "function") llLoadRows().then((updated) => { if (updated && !stale(gen) && S.orders === rows && S.tab === "orders") renderOrders(); })
+      .catch(() => {});
     return true;
   })();
   loading = mine;

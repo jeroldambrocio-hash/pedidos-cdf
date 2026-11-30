@@ -2916,6 +2916,15 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
 #workspace .order .o-bottom { margin-top: 9px; padding-top: 8px; }
 #workspace .order .o-bottom .btn { min-height: 32px; }
 
+@media (max-width: 480px) {
+  #workspace .list > .entry { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #workspace .list > .entry .when { padding: 0; }
+  #workspace .list > .entry .when span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; padding-left: 14px; }
+  #workspace .list > .entry .when :is(b,small) { white-space: nowrap; }
+  #workspace .list > .entry .when small:last-child:not(:empty)::before { content: "– "; }
+  #workspace .list > .entry .when::before { top: .43em; }
+  #workspace .list > .entry .when::after { display: none; }
+}
 .completed-orders { min-width: 0; }
 .completed-orders h3 { display: flex; align-items: center; gap: 8px; margin: 8px 0; font: 620 .875rem var(--sans); }
 .completed-row { background: var(--surface); border: 1px solid var(--line); }

@@ -108,7 +108,10 @@ const server = http.createServer((req, res) => {
       assert.deepEqual(await p.locator("#reqFilter .count").allInnerTexts(), ["2", "1", "1"]);
       // The form's link, ready to copy or share (shown while the form is switched on in config.js)
       assert.equal(await p.locator("#reqLink").isVisible(), true);
-      assert.match(await p.locator("#reqLinkUrl").getAttribute("href"), /\/pedido\.html$/);
+      const formLink = p.locator("#reqLinkUrl");
+      assert.match(await formLink.getAttribute("href"), /\/pedido\.html\?from=requests$/);
+      assert.match(await formLink.innerText(), /\/pedido\.html$/);
+      assert.equal(await formLink.getAttribute("target"), null);
       assert.equal(await p.locator("#reqLinkCopy").isVisible(), true);
       await p.locator('#reqFilter [data-f="rejected"]').click();
       assert.deepEqual(await p.locator(".req-card .req-ref").allInnerTexts(), ["R9"]);

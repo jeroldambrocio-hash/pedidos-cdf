@@ -139,6 +139,8 @@ function dayOrders() {
 }
 function renderFilters(day) {
   const box = $("filters"), prev = Object.fromEntries([...box.querySelectorAll("[data-key] .count")].map((c) => [c.parentElement.dataset.key, c.textContent]));
+  const focused = box.contains(document.activeElement) ? document.activeElement : null;
+  const focusAttr = focused && ["data-key", "data-kind", "data-channel"].find((attr) => focused.hasAttribute(attr));
   const inKind = (o) => !S.kind || (S.kind === "pickup") === isPickup(o);
   const n = (fn) => day.filter((o) => (!S.chan || (o.channel || "") === S.chan) && inKind(o) && fn(o)).length;
   const row = (key, label, glyph, count, color, extra = {}) => {
@@ -165,9 +167,13 @@ function renderFilters(day) {
     el("h3", { class: "grp" }, t("channelH")),
     ...CHANNELS.map((ch) => {
       const c = el("span", { class: "count neutral" }, String(day.filter((o) => o.channel === ch).length));
-      return el("button", { class: "filter chan-filter", type: "button", style: "--cc:" + chanColor(ch), "aria-pressed": String(S.chan === ch), onclick: () => setChan(S.chan === ch ? null : ch) },
+      return el("button", { class: "filter chan-filter", type: "button", "data-channel": ch, style: "--cc:" + chanColor(ch), "aria-pressed": String(S.chan === ch), onclick: () => setChan(S.chan === ch ? null : ch) },
         el("span", { class: "chan-logo sm" }, chanMark(ch)), ch, c);
     }));
+  if (focusAttr) {
+    const replacement = [...box.querySelectorAll("button")].find((button) => button.getAttribute(focusAttr) === focused.getAttribute(focusAttr));
+    (replacement || box.querySelector('[data-key="null"]'))?.focus({ preventScroll: true });
+  }
   // Phones: the same filters as a select next to the search box
   const sel = $("statusMobile");
   sel.replaceChildren(el("option", { value: "" }, t("allStatuses")), ...STEPS.map((s, i) => el("option", { value: String(i) }, stepName(i))), el("option", { value: "completed" }, t("st_completed")),
@@ -210,7 +216,7 @@ function renderDay() {
   }
   if (!day.length) { empty(t(searching ? "emptySearch" : S.period ? "noOrdersPeriod" : "noOrdersDay"), searching ? null : t("emptyAdmin")); renderBulk(); return; }
   const list = day.filter(filterMatch);
-  if (!list.length) { empty(t("noneFiltered"), null, el("button", { class: "btn", type: "button", onclick: () => { S.filter = null; S.chan = null; flipDay(); } }, t("showAll"))); renderBulk(); return; }
+  if (!list.length) { empty(t("noneFiltered"), null, el("button", { class: "btn", type: "button", onclick: () => { S.filter = null; S.chan = null; S.kind = null; flipDay(); $("workspace").focus({ preventScroll: true }); } }, t("showAll"))); renderBulk(); return; }
   const firstDraw=!box.dataset.entered;
   const completed = [];
   for (const o of list) {
