@@ -344,10 +344,12 @@ function applyChange(p) {
   if (!id) return;
   awayTouched(row || p.old);
   const i = S.orders.findIndex((o) => o.id === id);
+  const prior = i >= 0 ? S.orders[i] : null;
   if (p.eventType === "DELETE" || !row || !inScope(row)) { if (i >= 0) S.orders.splice(i, 1); }
   else if (i >= 0) S.orders[i] = { ...S.orders[i], ...row };
   else S.orders.push(row);
   refreshThreadOrder(id, p.eventType === "DELETE" ? null : row);
+  if (typeof inboxOrderEvent === "function") inboxOrderEvent(p, prior, row);
   if (row) document.dispatchEvent(new CustomEvent("orderchange", { detail: row }));
   clearTimeout(applyChange.h); applyChange.h = setTimeout(render, 120);
 }
@@ -415,6 +417,7 @@ function render() {
   else if (S.tab === "requests") renderRequests();
   else renderOrders();
   refreshAwayConflicts();
+  if (typeof paintInbox === "function") paintInbox();
 }
 
 // The office: today's and tomorrow's open orders that a rider can't be booked for yet

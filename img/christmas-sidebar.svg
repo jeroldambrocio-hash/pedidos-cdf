@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 188" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="glow" cx=".48" cy=".69" r=".70">
+      <stop stop-color="#20382d" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#17271f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="back" x2="0" y2="1">
+      <stop stop-color="#668373" stop-opacity=".33"/><stop offset="1" stop-color="#20382d" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="front" x2="0" y2="1">
+      <stop stop-color="#a5b6ab" stop-opacity=".29"/><stop offset=".85" stop-color="#17271f" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fir" d="M0-48C-1-42-7-35-11-32L-6-32C-8-26-14-21-17-19L-10-19C-13-13-19-8-23-6L-3-7-3 0H3L3-7 21-6C16-9 12-14 10-19L16-19C11-23 8-28 7-32L11-32C6-36 3-41 0-48Z"/>
+  </defs>
+  <rect width="240" height="188" fill="url(#glow)"/>
+  <path d="M0 124C35 96 72 97 111 109S191 132 240 111V188H0Z" fill="url(#back)"/>
+  <g fill="#789284">
+    <use href="#fir" transform="translate(37 126) scale(.64)" opacity=".38"/>
+    <use href="#fir" transform="translate(62 125) scale(.96)" opacity=".55"/>
+    <use href="#fir" transform="translate(89 130) scale(.54)" opacity=".49"/>
+    <use href="#fir" transform="translate(185 129) scale(.45)" opacity=".26"/>
+    <use href="#fir" transform="translate(202 129) scale(.57)" opacity=".3"/>
+  </g>
+  <path d="M0 135C34 119 56 118 88 129S149 151 189 126C209 114 225 111 240 114V188H0Z" fill="url(#front)"/>
+  <path d="M0 154C62 143 87 161 137 155S202 136 240 149V188H0Z" fill="url(#back)" opacity=".63"/>
+</svg>

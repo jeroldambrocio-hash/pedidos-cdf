@@ -9,6 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/js/christmas.css">
+<link rel="stylesheet" href="/js/inbox.css">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <!-- Installable app: Android reads the manifest; iPhone uses these tags when added to the home screen -->
@@ -63,6 +65,7 @@
           <div class="mrow"><span data-i18n="textSize">Text size</span><div class="seg"><button type="button" data-size="" data-i18n="normal">Normal</button><button type="button" data-size="lg" data-i18n="large">Large</button></div></div>
           <div class="mrow"><span data-i18n="motion">Animations</span><div class="seg"><button type="button" data-motion-set="full" data-i18n="motionFull">Full</button><button type="button" data-motion-set="reduced" data-i18n="motionReduced">Reduced</button></div></div>
           <div class="mrow"><span data-i18n="sounds">Sounds</span><div class="seg"><button type="button" data-sound-set="on" data-i18n="soundOn">On</button><button type="button" data-sound-set="off" data-i18n="soundOff">Off</button></div></div>
+          <div class="mrow"><span data-i18n="christmasTheme">Christmas theme</span><button id="christmasToggle" class="btn" type="button" aria-pressed="false" data-i18n="christmasToggle">Toggle theme</button></div>
           <div class="mrow notif-row"><span class="notif-label"><span data-i18n="notifications">Notifications</span><small id="notifState"></small></span><button class="btn notif-btn" id="notifBtn" type="button"></button></div>
         </div>
         <div class="mview" data-view="account" hidden>
@@ -286,6 +289,8 @@
 <script src="/js/pwa.js"></script>
 <script src="/js/trash.js"></script>
 <script src="/js/changelog.js"></script>
+<script src="/js/christmas.js"></script>
+<script src="/js/inbox.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>

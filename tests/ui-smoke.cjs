@@ -21,6 +21,14 @@ window.__orders = [
   { ...base, id: "44444444-4444-4444-4444-444444444444", num: "0127", slot: "23:00 - 23:59", status: "Ready", customer_name: "Ready Rita", customer_email: "" },
   { ...base, id: "55555555-5555-5555-5555-555555555555", num: "0128", date: past, status: "Ready", delivery: "Delivered", customer_name: "Old Delivered" },
 ];
+if (window.__notificationDemo && window.__role === "admin") {
+  window.__requests = [{
+    id: "demo-request-42", ref: 42, status: "received", mode: "pickup", lang: "en",
+    date: today, slot: "13:00 - 15:00", buyer_name: "Demo buyer", receiver_name: "Demo recipient",
+    buyer_phone: "+639170000000", description: "A winter arrangement with white roses",
+    created_at: new Date(Date.now() - 4 * 60000).toISOString(),
+  }];
+}
 if (window.__redesignDemo) {
   const done = [
     ["0130", "May Gonzales", "Parañaque", "9:00 - 11:00"],
@@ -506,9 +514,10 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       assert(await q.locator("#f-notes").isVisible());
       await q.close();
     });
-    await step("Neutral palette, one stylesheet, timeline (no board), channel logos", async () => {
+    await step("Neutral palette, shared styles and isolated visual layers, timeline (no board), channel logos", async () => {
       await p.waitForTimeout(500); assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(23, 23, 23)");
-      assert.equal(await p.locator("link[rel=stylesheet][href^='/']").count(), 1);
+      assert.deepEqual(await p.locator("link[rel=stylesheet][href^='/']").evaluateAll(links => links.map(link => link.getAttribute("href"))),
+        ["/styles.css", "/js/christmas.css", "/js/inbox.css"]);
       assert(await p.locator(".entry").count() >= 4);
       assert.equal(await p.locator(".board").count(), 0);
       assert(await p.locator(".chan img").count() >= 2);
@@ -579,7 +588,8 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
       assert.equal(await main.locator(".mhead small").innerText(), "Admin");
       assert.equal(await p.locator("#account .mrow:visible").count(), 0);
       await p.locator('#account [data-goto="prefs"]').click();
-      assert.equal(await p.locator("#account .mrow:visible").count(), 6); // language, mode, text size, animations, sounds, notifications
+      assert.equal(await p.locator("#account .mrow:visible").count(), 7);
+      assert(await p.locator("#christmasToggle").isVisible());
       assert.equal(await p.evaluate(() => document.activeElement.classList.contains("mback")), true);
       const row = await p.locator('#account .mview[data-view="prefs"] .mrow').first().evaluate((r) => { const a = r.firstElementChild.getBoundingClientRect(), b = r.lastElementChild.getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 4 && b.left > a.right; });
       assert(row, "label and control side by side on desktop");

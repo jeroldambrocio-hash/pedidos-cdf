@@ -1,0 +1,58 @@
+/* Seasonal decoration only. Every layer is out of flow and non-interactive. */
+body.christmas {
+  background: radial-gradient(ellipse at 100% 3%, rgb(84 43 48 / .29), transparent 38%),
+    radial-gradient(ellipse at 9% 100%, rgb(32 56 45 / .36), transparent 46%), var(--bg);
+}
+.christmas-scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.christmas #root { position: relative; }
+.christmas .rail::before {
+  content: ""; position: absolute; inset: auto 0 46px; height: 188px; pointer-events: none;
+  background: url("../img/christmas-sidebar.svg") center bottom / 100% 100% no-repeat;
+}
+.christmas .rail > * { position: relative; }
+.christmas .rail .rail-item[aria-current="page"] { background: #20382d; color: #f1f1f1; }
+.christmas #ordersView .cal button.sel { background: #8ebda3; color: #17271f; }
+.christmas-hills { position: absolute; inset: auto 0 0; width: 100%; height: clamp(60px, 12vh, 156px); }
+.christmas-flake {
+  position: absolute; top: var(--y); left: var(--x); width: var(--size); height: var(--size);
+  border-radius: 50%; background: #e5e7eb; opacity: var(--opacity);
+  animation: christmas-drift var(--duration) linear var(--delay) infinite;
+}
+@keyframes christmas-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0; }
+  22%, 70% { opacity: var(--opacity); }
+  98% { transform: translate3d(9px, 52px, 0); opacity: 0; }
+}
+.christmas .rail-emblem .santa-hat, .christmas .rail-emblem .emblem-snow { pointer-events: none; }
+.christmas #mLabel::before {
+  content: ""; display: inline-block; width: 15px; height: 13px; margin-inline-end: 3px;
+  background: url("../img/christmas-holly.svg") center / contain no-repeat; pointer-events: none;
+}
+.christmas #dLabel { position: relative; width: fit-content; }
+.christmas #dLabel::after {
+  content: ""; position: absolute; top: -.15em; inset-inline-start: calc(100% - .04em); width: .52em; height: .34em;
+  border-bottom: .085em solid #f5efec;
+  border-radius: 75% 65% 22% 25%; background: #bf4146; pointer-events: none;
+  box-shadow: .14em -.04em 0 -.07em #f5efec; transform: rotate(26deg);
+}
+.christmas-ornaments { display: none; }
+@media (min-width: 1250px) {
+  .christmas #workspace { position: relative; }
+  .christmas-ornaments { display: block; position: absolute; top: 48px; right: 8px; width: 88px; height: 72px; pointer-events: none; }
+}
+.christmas-ornaments g { transform-box: fill-box; transform-origin: center top; animation: christmas-sway 7s ease-in-out infinite; }
+.christmas-ornaments g:nth-child(2) { animation-delay: -2s; }
+.christmas-ornaments g:nth-child(3) { animation-delay: -4s; }
+@keyframes christmas-sway { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+:root[data-motion="reduced"] :is(.christmas-flake,.christmas-ornaments g) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.christmas-flake,.christmas-ornaments g,.christmas .emblem-snow i) { animation: none; }
+}
+:root[data-theme="light"] body.christmas {
+  background: radial-gradient(ellipse at 100% 3%, #f4e9e7, transparent 38%),
+    radial-gradient(ellipse at 9% 100%, #e7efe9, transparent 46%), var(--bg);
+}
+@media (max-width: 860px) {
+  .christmas .rail::before { bottom: 34px; }
+  .christmas-flake:nth-of-type(even) { display: none; }
+}

@@ -9,6 +9,8 @@ function show(view) {
   const signedIn = view !== "login";
   $("rail").hidden = $("header").hidden = !signedIn;
   document.body.classList.toggle("has-rail", signedIn);
+  paintChristmas();
+  placeInbox(view);
   setDrawer(false, false);
 }
 
@@ -131,6 +133,7 @@ async function start(user) {
   await loadRequests(); if (stale(gen)) return; subscribeRequests(); // Phase 3: requests from the public form (admins)
   await loadChat();
   if (stale(gen)) return;
+  seedDemoInbox(); paintInbox();
   syncPush(); paintPwa(); openDeepLink(); // this device's notifications follow whoever signs in; open what a notification pointed at
   } catch (error) {
     if (stale(gen)) return;

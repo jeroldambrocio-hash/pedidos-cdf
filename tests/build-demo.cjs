@@ -90,7 +90,13 @@ if (single) {
 })();</script>`;
   const inline = (code) => code.replace(/<\/script/gi, "<\\/script");
   let page = fs.readFileSync(path.join(out, "index.html"), "utf8")
-    .replace(/<link rel="stylesheet" href="styles\.css">/, () => `<style>${fs.readFileSync(path.join(out, "styles.css"), "utf8")}</style>`)
+    .replace(/<link rel="stylesheet" href="((?!https?:)[^"]+\.css)">/g, (_, f) => {
+      const css = fs.readFileSync(path.join(out, f), "utf8").replace(/url\("([^"]+)"\)/g, (url, asset) => {
+        const key = path.posix.normalize(path.posix.join(path.posix.dirname(f), asset));
+        return images[key] ? `url("${images[key]}")` : url;
+      });
+      return `<style>${css}</style>`;
+    })
     .replace(/<link rel="(icon|apple-touch-icon)"[^>]*>\n?/g, "")
     .replace(/<script src="((?!https?:)[^"]+)"><\/script>/g, (_, f) => `<script>${inline(fs.readFileSync(path.join(out, f), "utf8"))}</script>`)
     .replace(/(<img[^>]*\ssrc=")(img\/[^"]+)"/g, (all, head, f) => (images[f] ? head + images[f] + '"' : all))

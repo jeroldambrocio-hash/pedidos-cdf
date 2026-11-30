@@ -140,9 +140,13 @@ function addMessage(m, live) {
   const seen = [...CH.views].some((v) => v.thread === th && v.node.isConnected) && document.visibilityState === "visible";
   refreshViews(th);
   if (seen) markRead(th);
-  else if (live && m.author_email !== S.me.email && (m.direct_id || mentionsMe(m.body))) {
-    toast(t("chatMentioned", { name: person(m.author_email).name, where: threadTitle(th) }), { type: "info", ms: 9000, action: t("chatSee"), onAction: () => openThread(th) });
-    if (!pushActive()) playSound("message"); // with notifications on, the push plays it (and covers order chats too)
+  else if (live && m.author_email !== S.me.email) {
+    const mentioned = m.direct_id || mentionsMe(m.body);
+    if ((m.order_id || mentioned) && typeof addInboxItem === "function") addInboxItem("message", th, m.id, m.created_at);
+    if (mentioned) {
+      toast(t("chatMentioned", { name: person(m.author_email).name, where: threadTitle(th) }), { type: "info", ms: 9000, action: t("chatSee"), onAction: () => openThread(th) });
+      if (!pushActive()) playSound("message"); // the device push covers this when enabled
+    }
   }
   paintChatCounts();
 }

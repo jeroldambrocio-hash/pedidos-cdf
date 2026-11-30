@@ -138,6 +138,7 @@ function subscribeRequests() {
     if (p.eventType === "DELETE") { if (i >= 0) RQ.list.splice(i, 1); }
     else if (i >= 0) RQ.list[i] = { ...RQ.list[i], ...row };
     else { RQ.list.unshift(row); if (p.eventType === "INSERT") toast(t("reqNewToast", { ref: reqRef(row) }), { action: t("reqOpenIt"), onAction: () => openRequest(row) }); }
+    if (row && p.eventType === "INSERT" && typeof addInboxItem === "function") addInboxItem("request", row.id, row.id, row.created_at);
     paintRequestCount(); refreshRequestCounts();
     if (S.tab === "requests") renderRequests();
     document.dispatchEvent(new CustomEvent("requestchange", { detail: row || { id } }));
