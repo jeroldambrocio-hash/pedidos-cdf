@@ -2818,7 +2818,7 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
   .rail[data-expanded="true"] .rail-brand { display: grid; justify-items: center; gap: 6px; pointer-events: auto; font: 600 1.18rem var(--serif); }
 }
 .rail-brand img { display: none; }
-.rail[data-expanded="true"] .rail-brand img { display: block; object-fit: contain; }
+.rail:is([data-expanded="true"],.drawer-open) .rail-brand img { display: block; object-fit: contain; }
 .rail .rail-item { border-radius: 7px; }
 .rail .rail-item[aria-current="page"] { background: var(--surface-hover); color: var(--fg); }
 #ordersView .sidebar { top: 16px; }
@@ -2841,9 +2841,12 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
 #ordersView .filter .chan-logo, #ordersView .o-meta .chan-logo { filter: grayscale(1); }
 #workspace .tools { gap: 8px; }
 #periodSeg svg.i, #workspace .o-bottom .btn:not(.icon) svg.i { width: 14px; height: 14px; }
-.rail-emblem { position: relative; }
+.rail-emblem { position: relative; display: inline-grid; flex: none; }
+.rail.drawer-open .rail-brand { display: flex; align-items: center; gap: 9px; overflow: visible; }
+.rail.drawer-open .rail-emblem img { width: 36px; height: 36px; }
+.rail.drawer-open .santa-hat { top: -2px; }
 .emblem-snow { display: none; pointer-events: none; }
-.rail[data-expanded="true"] .emblem-snow { display: block; position: absolute; inset: -8px -9px 0; overflow: hidden; }
+.rail:is([data-expanded="true"],.drawer-open) .emblem-snow { display: block; position: absolute; inset: -8px -9px 0; overflow: hidden; }
 .emblem-snow i {
   position: absolute; top: 0; left: var(--flake-x); width: 3px; height: 3px;
   border-radius: 50%; background: #faf3eb; opacity: .8;
@@ -2862,10 +2865,11 @@ a.btn { text-decoration: none; } /* links shown as buttons (request page, form r
 :root[data-motion="reduced"] .emblem-snow i { animation: none; }
 :root[data-motion="reduced"] .emblem-snow i:nth-child(2n) { top: 11px; }
 .santa-hat { display: none; }
-.rail[data-expanded="true"] .santa-hat {
+.rail:is([data-expanded="true"],.drawer-open) .santa-hat {
   display: block; position: absolute; top: -5px; right: -2px; width: 19px; height: 14px;
   background: #c84647; border-radius: 75% 48% 30% 24%; transform: rotate(26deg);
 }
+.rail.drawer-open .santa-hat { top: -2px; }
 .santa-hat::before, .santa-hat::after { content: ""; position: absolute; background: #faf3eb; }
 .santa-hat::before { inset: auto -1px -1px; height: 4px; border-radius: 4px; }
 .santa-hat::after { top: 0; right: -3px; width: 6px; height: 6px; border-radius: 50%; }
