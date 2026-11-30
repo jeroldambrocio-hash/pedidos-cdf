@@ -26,12 +26,11 @@ body.christmas {
 .christmas .rail-emblem .santa-hat, .christmas .rail-emblem .emblem-snow { pointer-events: none; }
 @media (min-width: 861px) {
   .christmas .rail[data-expanded="true"] .rail-emblem::before {
-    content: ""; position: absolute; inset: 8px auto auto 50%; width: 108px; height: 32px;
-    transform: translateX(-50%); background: url("../img/christmas-lights.svg") center / contain no-repeat;
-    pointer-events: none; animation: christmas-lights 6s ease-in-out infinite;
+    content: ""; position: absolute; inset: auto auto 0 calc(100% + 5px); width: 25px; height: 35px;
+    background: url("../img/christmas-tree.svg") center / contain no-repeat;
+    pointer-events: none;
   }
 }
-@keyframes christmas-lights { 0%,100% { opacity: .68; } 50% { opacity: .96; } }
 .christmas #mLabel::before {
   content: ""; display: inline-block; width: 15px; height: 13px; margin-inline-end: 3px;
   background: url("../img/christmas-holly.svg") center / contain no-repeat; pointer-events: none;
@@ -54,11 +53,9 @@ body.christmas {
   0%,100% { transform: translateY(-3px) rotate(-1.4deg); }
   50% { transform: translateY(4px) rotate(1.4deg); }
 }
-:root[data-motion="reduced"] :is(.christmas-flake,.christmas-ornaments g),
-:root[data-motion="reduced"] .christmas .rail[data-expanded="true"] .rail-emblem::before { animation: none; }
+:root[data-motion="reduced"] :is(.christmas-flake,.christmas-ornaments g) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.christmas-flake,.christmas-ornaments g,.christmas .emblem-snow i),
-  .christmas .rail[data-expanded="true"] .rail-emblem::before { animation: none; }
+  :is(.christmas-flake,.christmas-ornaments g,.christmas .emblem-snow i) { animation: none; }
 }
 :root[data-theme="light"] body.christmas {
   background: radial-gradient(ellipse at 100% 3%, #f4e9e7, transparent 38%),
