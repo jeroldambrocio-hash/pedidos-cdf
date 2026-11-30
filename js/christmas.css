@@ -30,10 +30,9 @@ body.christmas {
 }
 .christmas #dLabel { position: relative; width: fit-content; }
 .christmas #dLabel::after {
-  content: ""; position: absolute; top: -.15em; inset-inline-start: calc(100% - .04em); width: .52em; height: .34em;
-  border-bottom: .085em solid #f5efec;
-  border-radius: 75% 65% 22% 25%; background: #bf4146; pointer-events: none;
-  box-shadow: .14em -.04em 0 -.07em #f5efec; transform: rotate(26deg);
+  content: ""; position: absolute; top: -.27em; inset-inline-start: calc(100% - .12em);
+  width: .79em; height: .63em; pointer-events: none; transform: rotate(10deg);
+  background: url("../img/christmas-date-hat.svg") center / contain no-repeat;
 }
 .christmas-ornaments { display: none; }
 @media (min-width: 1250px) {

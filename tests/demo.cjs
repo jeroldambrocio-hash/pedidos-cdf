@@ -31,7 +31,7 @@ http.createServer((req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (name === "/config.js") {
     res.setHeader("Content-Type", types[".js"]);
-    return res.end('window.CDF_CONFIG = { url: location.origin, anonKey: "demo", bucket: "cdf-fotos", features: { tracking: false, publicOrder: true, notificationCenter: true } };');
+    return res.end('window.CDF_CONFIG = { url: location.origin, anonKey: "demo", bucket: "cdf-fotos", features: { tracking: false, drivers: new URLSearchParams(location.search).get("role") === "carrier", publicOrder: true, notificationCenter: true } };');
   }
   if (name === "/__mock.js") { res.setHeader("Content-Type", "text/javascript"); return res.end(mock); }
   // My Bloom Journey on its own, with fictitious data and simulation controls (never published)
