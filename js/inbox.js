@@ -11,6 +11,7 @@ const inboxKinds = {
   transit: ["truck", "ncTransit", "ncTransitDesc"],
 };
 let inboxKey = "", inboxItems = [], inboxFilter = "all", inboxStorageError = false, inboxView;
+let inboxOrders = new Map();
 const inboxMobile = matchMedia("(max-width: 860px)");
 const inboxButton = el("button", { id: "inboxButton", class: "btn icon icon-tool inbox-trigger", type: "button",
   "aria-label": t("notifications"), "aria-expanded": "false", popovertarget: "inboxPanel", title: t("notifications") },
@@ -36,12 +37,42 @@ function inboxTarget(item) {
     if (item.target === TEAM) return CH.on ? { id: TEAM } : null;
     if (CH.directs.has(item.target)) return CH.directs.get(item.target);
   }
-  return S.orders.find((order) => order.id === item.target && inScope(order) && (isAdmin() || (isFlorist() && order.vendor_email === S.me.email) || (isCarrier() && order.carrier_email === S.me.email)));
+  const cached = inboxOrders.get(item.target);
+  const order = cached === null ? null : byId(item.target) || cached;
+  return inboxOrderAllowed(order) ? order : null;
+}
+function inboxOrderAllowed(order) {
+  return !!(order && !order.deleted_at && !(S.cap.archive && order.archived_at) &&
+    (isAdmin() || (isFlorist() && order.vendor_email === S.me?.email) ||
+      (isCarrier() && order.carrier_email === S.me?.email)));
+}
+function inboxOrderSnapshot({ id, num, delivery, vendor_email, carrier_email }) {
+  return { id, num, delivery, vendor_email, carrier_email };
+}
+async function loadInboxOrderTargets() {
+  const cache = inboxOrders, gen = sessionNow();
+  const ids = [...new Set(inboxItems.filter((item) => item.kind !== "request" && item.kind !== "message")
+    .map((item) => item.target))].filter((id) => !cache.has(id) && !byId(id));
+  if (!ids.length) return;
+  for (const id of ids) cache.set(id, undefined);
+  const fields = ["id", "num", "delivery", "vendor_email", S.cap.carrier ? "carrier_email" : null,
+    S.cap.trash ? "deleted_at" : null, S.cap.archive ? "archived_at" : null].filter(Boolean).join(",");
+  try {
+    const { data, error } = await sb.from("cdf_orders").select(fields).in("id", ids);
+    if (stale(gen) || cache !== inboxOrders) return;
+    if (error) throw error;
+    const rows = new Map((data || []).filter(inboxOrderAllowed).map((order) => [order.id, order]));
+    // Realtime can revoke or refresh access while this query is in flight.
+    for (const id of ids) if (cache.get(id) === undefined) cache.set(id, rows.get(id) || null);
+    paintInbox();
+  } catch {
+    for (const id of ids) if (cache.get(id) === undefined) cache.delete(id);
+  }
 }
 function syncInboxAccount() {
   const key = inboxEnabled() && S.me && S.uid ? "cdf-inbox-v1:" + S.uid + ":" + S.me.email : "";
   if (key === inboxKey) return;
-  inboxKey = key; inboxItems = []; inboxFilter = "all"; inboxStorageError = false;
+  inboxKey = key; inboxItems = []; inboxOrders = new Map(); inboxFilter = "all"; inboxStorageError = false;
   if (key) readInbox();
 }
 function readInbox() {
@@ -88,6 +119,7 @@ function placeInbox(view = inboxView) {
 function paintInbox() {
   syncInboxAccount();
   if (!inboxKey) return;
+  if (S.loaded) void loadInboxOrderTargets();
   const entries = inboxItems.map((item) => [item, inboxTarget(item)]).filter(([, target]) => target);
   const unread = entries.filter(([item]) => !item.read).length;
   inboxButton.querySelector(".inbox-dot").hidden = !unread;
@@ -106,12 +138,29 @@ function paintInbox() {
       const [glyph, title, desc] = inboxKinds[item.kind];
       const reference = item.kind === "request" ? reqRef(target) : target.num ? "#" + target.num : "";
       return el("button", { class: "inbox-item" + (!item.read ? " unread" : ""), type: "button", "data-inbox-key": item.key,
-        onclick: () => {
-          if (!inboxTarget(item)) { paintInbox(); return; }
+        onclick: async (event) => {
+          let current = inboxTarget(item);
+          if (!current) { paintInbox(); return; }
+          if (item.kind !== "request" && item.kind !== "message") {
+            const gen = sessionNow(), button = event.currentTarget;
+            button.disabled = true;
+            try {
+              const { data, error } = await sb.from("cdf_orders").select("*").eq("id", item.target).maybeSingle();
+              if (stale(gen)) return;
+              if (error) throw error;
+              if (!inboxOrderAllowed(data)) { inboxOrders.set(item.target, null); paintInbox(); return; }
+              await attachPrices([data]);
+              if (stale(gen) || !inboxTarget(item)) return;
+              current = data;
+            } catch {
+              if (!stale(gen)) toast(t("loadFail"), { type: "error" });
+              return;
+            } finally { button.disabled = false; }
+          }
           item.read = true; saveInbox(); closeInbox(); paintInbox();
-          if (item.kind === "request") { setTab("requests"); openRequest(target); }
+          if (item.kind === "request") { setTab("requests"); openRequest(current); }
           else if (item.kind === "message") openThread(item.target);
-          else openOrder(target);
+          else openOrder(current);
         }
       }, el("span", { class: "inbox-glyph" }, icon(glyph)),
       el("span", { class: "inbox-copy" }, el("b", {}, t(title)),
@@ -132,9 +181,18 @@ function addInboxItem(kind, target, identity, timestamp) {
   saveInbox(); paintInbox();
 }
 function inboxOrderEvent(payload, prior, row) {
-  if (!inboxEnabled() || !row || payload.eventType === "DELETE" || !inScope(row) || row.deleted_at) return;
-  const time = row.updated_at || payload.commit_timestamp;
-  const old = prior || payload.old || {};
+  syncInboxAccount();
+  if (!inboxKey) return;
+  const id = row?.id || payload.old?.id;
+  if (!id) return;
+  const old = prior || inboxOrders.get(id) || payload.old || {};
+  const remembered = inboxOrders.has(id) || inboxItems.some((item) => item.target === id);
+  if (payload.eventType === "DELETE" || !inboxOrderAllowed(row)) {
+    if (remembered) inboxOrders.set(id, null);
+    return;
+  }
+  if (remembered) inboxOrders.set(id, inboxOrderSnapshot(row));
+  const time = payload.commit_timestamp || row.updated_at;
   let kind;
   if (payload.eventType === "INSERT" && isAdmin()) kind = "new";
   else if (row.vendor_email && row.vendor_email !== old.vendor_email && (isAdmin() || row.vendor_email === S.me?.email)) kind = "assigned";
@@ -142,7 +200,12 @@ function inboxOrderEvent(payload, prior, row) {
   else if (row.delivery === "Failed" && row.delivery !== old.delivery) kind = "attention";
   else if (row.delivery === "Delivered" && row.delivery !== old.delivery) kind = "delivered";
   else if (row.delivery === "In transit" && row.delivery !== old.delivery) kind = "transit";
-  if (kind) addInboxItem(kind, row.id, kind === "new" ? row.id : (time || row.delivery || ""), time);
+  if (kind) {
+    // The calendar range controls the timeline, not admission to the notification inbox.
+    inboxOrders.set(id, inboxOrderSnapshot(row));
+    addInboxItem(kind, id, kind === "new" ? id : (time || row.delivery || ""), time);
+    for (const key of inboxOrders.keys()) if (!inboxItems.some((item) => item.target === key)) inboxOrders.delete(key);
+  }
 }
 function seedDemoInbox() {
   if (!window.__notificationDemo || !inboxKey || inboxItems.length) return;

@@ -3,8 +3,8 @@
 // Historical dates follow the Git history; they do not assert production deployment dates.
 const CHANGELOG = [
   { date: "2026-12-01",
-    es: ["El centro de notificaciones está disponible durante todo el año. Recibe avisos con el panel abierto y guarda la lectura en este navegador."],
-    en: ["The notification center is available year-round. It receives updates while the dashboard is open and remembers read status in this browser."] },
+    es: ["Los avisos de pedidos llegan aunque su fecha quede fuera del calendario cargado.", "El centro de notificaciones está disponible durante todo el año. Recibe avisos con el panel abierto y guarda la lectura en este navegador."],
+    en: ["Order alerts arrive even when the order date is outside the loaded calendar.", "The notification center is available year-round. It receives updates while the dashboard is open and remembers read status in this browser."] },
   { date: "2026-11-29", highlight: true,
     es: ["Volver a Solicitudes desde el formulario. Al abrirlo desde el panel, puedes regresar con el botón «Volver a Solicitudes» o con Atrás en el navegador."],
     en: ["Return to Requests from the form. When you open it from the dashboard, use «Back to Requests» or your browser’s Back button."] },

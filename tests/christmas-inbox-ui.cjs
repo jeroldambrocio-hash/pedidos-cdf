@@ -147,6 +147,11 @@ const capture = async (page, name) => {
       if (url.pathname === "/config.js") return route.fulfill({ contentType: "text/javascript",
         body: "window.CDF_CONFIG = " + JSON.stringify({ url: new URL(base).origin, anonKey: "demo", bucket: "cdf-fotos",
           features: releaseConfig.features, season: releaseConfig.season }) });
+      if (url.pathname === "/__mock.js") {
+        const response = await route.fetch();
+        return route.fulfill({ response, body: (await response.text()) +
+          '\nwindow.__orders.push({...window.__orders[0], id:"future-order", num:"0999", date:"2099-12-31", updated_at:new Date().toISOString(), photo_path:null});' });
+      }
       if (url.pathname === "/") {
         const response = await route.fetch();
         return route.fulfill({ response, body: (await response.text()).replace("window.__notificationDemo=true", "window.__notificationDemo=false") });
@@ -154,18 +159,38 @@ const capture = async (page, name) => {
       return route.continue();
     });
     const shipping = await release.newPage();
+    shipping.setDefaultTimeout(8000);
     await shipping.goto(base + "?holiday=0");
     await shipping.waitForFunction(() => S.loaded && typeof window.__realtime === "function");
     const releaseBell = shipping.locator("#inboxButton"), releaseInbox = shipping.locator("#inboxPanel");
     await releaseBell.click();
-    assert.match(await releaseInbox.innerText(), /caught up/);
+    await releaseInbox.getByText(/caught up/).waitFor();
     await shipping.keyboard.press("Escape");
     await shipping.evaluate(() => window.__realtime({ eventType: "INSERT", new: __orders[0] }));
     await releaseBell.locator(".inbox-dot").waitFor();
     await releaseBell.click();
     await releaseInbox.getByRole("button", { name: /New order/ }).waitFor();
     assert.equal(await shipping.locator(".o-driver").count(), 0);
+    await shipping.keyboard.press("Escape");
+    assert.equal(await shipping.evaluate(() => byId("future-order")), undefined);
+    await shipping.evaluate(() => window.__realtime({ eventType: "INSERT", new: __orders.find(order => order.id === "future-order") }));
+    await releaseBell.click();
+    await releaseInbox.getByRole("button", { name: /#0999/ }).click();
+    await shipping.locator(".sheet").waitFor();
+    assert.match(await shipping.locator(".sheet").innerText(), /0999/);
+    assert.equal(await shipping.locator("#f-date").inputValue(), "2099-12-31");
+    await shipping.reload();
+    await shipping.waitForFunction(() => S.loaded && inboxOrders.has("future-order") && inboxOrders.get("future-order") !== undefined);
+    await releaseBell.click();
+    const futureNotice = releaseInbox.getByRole("button", { name: /#0999/ });
+    await futureNotice.waitFor();
+    assert(!await futureNotice.evaluate(button => button.classList.contains("unread")));
+    await shipping.evaluate(() => { window.__orders = __orders.filter(order => order.id !== "future-order"); });
+    await futureNotice.click();
+    await futureNotice.waitFor({ state: "detached" });
+    assert.equal(await shipping.locator(".sheet").count(), 0);
+    assert.equal(await shipping.evaluate(() => byId("future-order")), undefined);
     await release.close();
-    console.log("ok release flags: the inbox starts empty, receives a live event and works with tracking and drivers disabled");
+    console.log("ok release flags: the inbox starts empty, receives a live event and keeps off-calendar order alerts after reloading, and works with tracking and drivers disabled");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
