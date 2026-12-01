@@ -125,7 +125,9 @@ const capture = async (page, name) => {
           horizontal: document.documentElement.scrollWidth === innerWidth,
           snow: getComputedStyle(document.querySelector(".christmas-flake")).animationName };
       });
-      assert.deepEqual(metrics, { inside: true, horizontal: true, snow: "none" });
+      assert.deepEqual(metrics, { inside: true, horizontal: true, snow: "christmas-drift" });
+      await mobile.evaluate(() => { savePref("cdf-motion", "reduced"); applyPrefs(); });
+      assert.equal(await mobile.locator(".christmas-flake").first().evaluate(el => getComputedStyle(el).animationName), "none");
       if (name === "ios") {
         await mobile.waitForTimeout(220);
         await capture(mobile, "cdf-notificaciones-movil");
@@ -133,5 +135,37 @@ const capture = async (page, name) => {
       await mobile.close();
     }
     console.log("ok mobile: iPhone and Android viewport/touch emulation, popover bounds and reduced motion");
+
+    // Keep the mock backend but use the actual release feature flags, without seeding the inbox.
+    const sandbox = { window: {} };
+    require("node:vm").runInNewContext(require("node:fs").readFileSync(require("node:path").join(__dirname, "../config.js"), "utf8"), sandbox);
+    const releaseConfig = sandbox.window.CDF_CONFIG;
+    const release = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "en-PH" });
+    await release.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== new URL(base).origin) return route.abort();
+      if (url.pathname === "/config.js") return route.fulfill({ contentType: "text/javascript",
+        body: "window.CDF_CONFIG = " + JSON.stringify({ url: new URL(base).origin, anonKey: "demo", bucket: "cdf-fotos",
+          features: releaseConfig.features, season: releaseConfig.season }) });
+      if (url.pathname === "/") {
+        const response = await route.fetch();
+        return route.fulfill({ response, body: (await response.text()).replace("window.__notificationDemo=true", "window.__notificationDemo=false") });
+      }
+      return route.continue();
+    });
+    const shipping = await release.newPage();
+    await shipping.goto(base + "?holiday=0");
+    await shipping.waitForFunction(() => S.loaded && typeof window.__realtime === "function");
+    const releaseBell = shipping.locator("#inboxButton"), releaseInbox = shipping.locator("#inboxPanel");
+    await releaseBell.click();
+    assert.match(await releaseInbox.innerText(), /caught up/);
+    await shipping.keyboard.press("Escape");
+    await shipping.evaluate(() => window.__realtime({ eventType: "INSERT", new: __orders[0] }));
+    await releaseBell.locator(".inbox-dot").waitFor();
+    await releaseBell.click();
+    await releaseInbox.getByRole("button", { name: /New order/ }).waitFor();
+    assert.equal(await shipping.locator(".o-driver").count(), 0);
+    await release.close();
+    console.log("ok release flags: the inbox starts empty, receives a live event and works with tracking and drivers disabled");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -20,7 +20,7 @@ window.CDF_CONFIG = {
   // season: the look for the whole team. "christmas" shows the Christmas theme to everyone once published;
   // "standard" turns it off. An admin can preview the other one on his own device in Preferences → Season.
   season: "christmas",
-  features: { tracking: false, drivers: false, orderChats: true, directChats: false, publicOrder: true, paymongo: false },
+  features: { notificationCenter: true, tracking: false, drivers: false, orderChats: true, directChats: false, publicOrder: true, paymongo: false },
   // Public order form. turnstileSiteKey: Cloudflare Turnstile's public site key (its secret goes in the
   // function as TURNSTILE_SECRET). The form does not work without it once the server asks for the check.
   // googleMapsKey: a Google Maps *browser* key for the form's map and address suggestions. It is public by
